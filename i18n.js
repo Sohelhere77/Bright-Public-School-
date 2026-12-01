@@ -379,6 +379,22 @@ window.I18N={
 "Delete nahi hua: is account ko delete ka access nahi hai, ya record pehle hi hat chuka hai.":["हटाया नहीं गया: इस अकाउंट को हटाने का अधिकार नहीं है, या रिकॉर्ड पहले ही हट चुका है।","Not deleted: this account has no permission to delete, or the record is already gone."],
 "🔔 Fee reminder":["🔔 फीस रिमाइंडर","🔔 Fee reminder"],"Fee reminder":["फीस रिमाइंडर","Fee reminder"],
 "✉️ SMS bhejein":["✉️ SMS भेजें","✉️ Send SMS"],"✉️ SMS":["✉️ SMS","✉️ SMS"],"Phone number nahi hai.":["फ़ोन नंबर नहीं है।","No phone number."],
+/* v12: permissions */
+"Permissions":["अनुमतियाँ","Permissions"],"Module":["विभाग","Module"],"Normal":["सामान्य","Normal"],
+"Students (list, profile, add / edit / delete)":["विद्यार्थी (सूची, प्रोफ़ाइल, जोड़ना / बदलना / हटाना)","Students (list, profile, add / edit / delete)"],
+"Study tracker & promotion":["स्टडी ट्रैकर और प्रमोशन","Study tracker & promotion"],
+"Exams, marks & results":["परीक्षा, अंक और परिणाम","Exams, marks & results"],
+"Notices":["सूचना","Notices"],
+"Website edit, Gallery, Time table":["वेबसाइट बदलना, गैलरी, समय सारणी","Website edit, Gallery, Time table"],
+"Staff members & logins":["स्टाफ सदस्य और लॉगिन","Staff members & logins"],
+"Student fees (Management)":["विद्यार्थी फीस (प्रबंधन)","Student fees (Management)"],"Salary (Management)":["वेतन (प्रबंधन)","Salary (Management)"],
+"Save permissions":["अनुमतियाँ सेव करें","Save permissions"],"Normal par wapas":["सामान्य पर वापस","Reset to normal"],
+"Har cheez ke liye tay karein ki is staff ko kitna access milega. Jahan aap kuch alag nahi chunenge, wahan unke level ka normal access rahega.":["हर चीज़ के लिए तय करें कि इस स्टाफ को कितना अधिकार मिलेगा। जहाँ आप कुछ अलग नहीं चुनेंगे, वहाँ उनके स्तर का सामान्य अधिकार रहेगा।","Choose how much access this staff member gets for each thing. Where you choose nothing different, the normal access for their level applies."],
+"Is staff ki saari permissions normal par wapas karein?":["इस स्टाफ की सारी अनुमतियाँ सामान्य पर वापस करें?","Reset all of this staff member's permissions to normal?"],
+"Staff nahi mila":["स्टाफ नहीं मिला","Staff member not found"],
+"Edge Function purana hai. Supabase mein staff-admin ka naya code (staff-admin.ts) paste karke Deploy karein.":["एज फ़ंक्शन पुराना है। Supabase में staff-admin का नया कोड (staff-admin.ts) पेस्ट करके डिप्लॉय करें।","The Edge Function is outdated. Paste the new staff-admin code (staff-admin.ts) in Supabase and Deploy."],
+"Staff manage karne ki permission nahi hai":["स्टाफ संभालने की अनुमति नहीं है","You do not have permission to manage staff"],
+"Sirf staff ye kar sakta hai":["सिर्फ़ स्टाफ यह कर सकता है","Only staff can do this"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]

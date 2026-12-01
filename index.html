@@ -259,6 +259,7 @@ const lines=s=>String(s||'').split('\n').filter(x=>x.trim());
 const IL=()=>L==='hi'?0:L==='en'?1:2;
 function trStr(s){
  const k=String(s).trim();if(!k)return s;
+ if(/row-level security|permission denied/i.test(k))return s.replace(k,()=>L==='hi'?'आपको यह करने की अनुमति नहीं है (डेवलपर से पूछें)।':L==='en'?'You do not have permission to do this (ask the Developer).':'Aapko ye karne ki permission nahi hai (Developer se poochhein).');
  const d=window.I18N&&I18N[k];
  if(d){const r=L==='hi'?d[0]:(L==='en'?d[1]:(d[2]||k));return s.replace(k,()=>r)}
  const m=k.match(/^(.*?)\s*\/\s*([\u0900-\u097F].*)$/);
@@ -329,19 +330,33 @@ const ACC={owner:"Owner (poori power)",admin:"Full control (Admin)",teacher:"Tea
 const isAdm=()=>ME&&(ME.access==='developer'||ME.access==='owner'||ME.access==='admin');
 const lvl=t=>(ME.access==='owner'||ME.access==='developer')?'edit':((t==='student'?ME.fees_access:ME.salary_access)||'none');
 const isTeach=()=>isAdm()||ME.access==='teacher';
+const PERM_DEF={students:{admin:'edit',teacher:'view',staff:'none'},attendance:{admin:'edit',teacher:'edit',staff:'none'},tracker:{admin:'edit',teacher:'edit',staff:'none'},exams:{admin:'edit',teacher:'edit',staff:'none'},needs:{admin:'edit',teacher:'edit',staff:'none'},notices:{admin:'edit',teacher:'edit',staff:'view'},calendar:{admin:'edit',teacher:'view',staff:'none'},website:{admin:'edit',teacher:'none',staff:'none'},staffmgr:{admin:'edit',teacher:'none',staff:'none'},missing:{admin:'view',teacher:'view',staff:'none'}};
+const PERM_LBL={students:'Students (list, profile, add / edit / delete)',attendance:'Attendance',tracker:'Study tracker & promotion',exams:'Exams, marks & results',needs:'School Needs',notices:'Notices',calendar:'School Calendar',website:'Website edit, Gallery, Time table',staffmgr:'Staff members & logins',missing:'Missing info'};
+const perm=m=>{if(!ME)return 'none';if(ME.access==='developer'||ME.access==='owner')return 'edit';const o=ME.perms&&ME.perms[m];if(o)return o;return (PERM_DEF[m]&&PERM_DEF[m][ME.access])||'none'};
+const canSee=m=>perm(m)!=='none',canEd=m=>perm(m)==='edit';
 const allowed=k=>{
- if(k==='fees')return lvl('student')!=='none';
- if(k==='salary')return lvl('employee')!=='none';
- if(k==='staffhub'||k==='teachers')return isAdm()||lvl('employee')!=='none';
- if(k==='atthub'||k==='sa'||k==='examhub'||k==='resulthub'||k==='needs'||k==='missing'||k==='cal')return isTeach();
- if(k==='mgthub')return lvl('student')!=='none'||lvl('employee')!=='none';
- if(k==='students')return isTeach()||lvl('student')!=='none';
- return isAdm()||k==='notices';
+ switch(k){
+  case 'fees':return lvl('student')!=='none';
+  case 'salary':return lvl('employee')!=='none';
+  case 'mgthub':return lvl('student')!=='none'||lvl('employee')!=='none';
+  case 'staffhub':case 'teachers':return canSee('staffmgr')||lvl('employee')!=='none';
+  case 'staff':return canSee('staffmgr');
+  case 'ta':return canSee('attendance')&&canSee('staffmgr');
+  case 'atthub':case 'sa':return canSee('attendance');
+  case 'students':return canSee('students')||lvl('student')!=='none';
+  case 'examhub':case 'resulthub':return canSee('exams');
+  case 'needs':return canSee('needs');
+  case 'missing':return canSee('missing')&&canSee('students');
+  case 'cal':return canSee('calendar');
+  case 'notices':return canSee('notices');
+  case 'site':case 'timetable':case 'gallery':return canSee('website');
+  default:return isAdm();
+ }
 };
 async function fn(body){
  const {data,error}=await sb.functions.invoke('staff-admin',{body});
  if(error)throw new Error(error.message);
- if(data&&data.error)throw new Error(data.error);
+ if(data&&data.error){if(data.error==='Sirf Admin ye kar sakta hai'&&['developer','owner'].includes(ME.access))throw new Error('Edge Function purana hai. Supabase mein staff-admin ka naya code (staff-admin.ts) paste karke Deploy karein.');throw new Error(data.error)}
  return data;
 }
 const STU_F=[['name','Name / नाम'],['title','Title / Surname (profile mein chhupa rahega)'],['admission_no','Admission no'],['class','Class / कक्षा','sel'],['roll','Roll no','number'],['father_name',"Father's name"],['mother_name',"Mother's name"],['phone','Phone (Papa / main)'],['mother_phone','Mummy ka phone'],['other_phone','Doosra phone (guardian / koi aur)'],['address','Address'],['dob','Date of birth','date'],['photo_url','Photo (upload karein)','photo']];
@@ -353,7 +368,7 @@ const TABS={
  sa:{label:'Student attendance',run:()=>attendance('students','student_attendance','student_id',true)},
  ta:{label:'Teacher attendance',run:()=>attendance('teachers','teacher_attendance','teacher_id',false)},
  teachers:{label:'Teachers & Staff / कर्मचारी',run:()=>crud('teachers',EMP_F,['photo_url','name','post','subject','phone'],'created_at',false,!isAdm(),'employee')},
- notices:{label:'Notices / सूचना',run:()=>crud('notices',[['title','Title'],['body','Details (poori notice)','area'],['date','Date','date']],['date','title','body'],'date',true,ME.access==='staff',undefined,ME.access==='staff'?null:noticeGen)},
+ notices:{label:'Notices / सूचना',run:()=>crud('notices',[['title','Title'],['body','Details (poori notice)','area'],['date','Date','date']],['date','title','body'],'date',true,!canEd('notices'),undefined,canEd('notices')?noticeGen:null)},
  staffhub:{label:'Staff / कर्मचारी',run:staffHub},
  atthub:{label:'Attendance / उपस्थिति',run:attHub},
  mgthub:{label:'Management / प्रबंधन',run:mgtHub},
@@ -478,6 +493,20 @@ async function siteTab(){
 const accOpts=(cur,isOwner,isDevel)=>Object.entries(ACC).filter(([k])=>k==='owner'?(isDevel||cur==='owner'):k==='admin'?(isOwner||cur==='admin'):true).map(([k,l])=>`<option value="${k}" ${k===cur?'selected':''}>${l}</option>`).join('');
 const LV={none:'Koi access nahi',view:'Sirf dekhna',edit:'Dekhna + edit'};
 const lvOpts=c=>Object.entries(LV).map(([k,l])=>`<option value="${k}" ${k===c?'selected':''}>${l}</option>`).join('');
+async function permView(uid){
+ setView('Permissions',()=>openTab('staff'));
+ const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';
+ const {data:r,error}=await sb.from('staff').select('*').eq('user_id',uid).maybeSingle();
+ if(error||!r){pm.innerHTML=`<p class="msg">${esc(error?error.message:'Staff nahi mila')}</p>`;return}
+ const ov=r.perms||{};
+ pm.innerHTML=`<div class="stf"><b>${esc(r.name)}</b> <small class="mut">${esc(r.post)}</small><br><small class="mut">${esc(r.email)}</small></div><p class="mut"><small>Har cheez ke liye tay karein ki is staff ko kitna access milega. Jahan aap kuch alag nahi chunenge, wahan unke level ka normal access rahega.</small></p><div class="wrap"><table><tr><th>Module</th><th>Access</th></tr>${Object.keys(PERM_LBL).map(m=>{const def=(PERM_DEF[m]||{})[r.access]||'none',cur=ov[m]||def;return `<tr><td>${PERM_LBL[m]}<br><small class="mut"><span>Normal</span>: <span>${LV[def]}</span></small></td><td><select data-m="${m}">${lvOpts(cur)}</select></td></tr>`}).join('')}<tr><td>Student fees (Management)</td><td><select id="pf">${lvOpts(r.fees_access)}</select></td></tr><tr><td>Salary (Management)</td><td><select id="ps2">${lvOpts(r.salary_access)}</select></td></tr></table></div><p><button id="pms">Save permissions</button> <button class="g" id="pmr">Normal par wapas</button> <span id="pmm"></span></p>`;
+ $('pms').onclick=async()=>{
+  const perms={};pm.querySelectorAll('select[data-m]').forEach(x=>{const m=x.dataset.m,def=(PERM_DEF[m]||{})[r.access]||'none';if(x.value!==def)perms[m]=x.value});
+  const {error:er}=await sb.from('staff').update({perms,fees_access:$('pf').value,salary_access:$('ps2').value}).eq('user_id',uid);
+  $('pmm').className=er?'msg':'ok';$('pmm').textContent=er?er.message:'Saved ✓';
+ };
+ $('pmr').onclick=async()=>{if(!confirm('Is staff ki saari permissions normal par wapas karein?'))return;const {error:er}=await sb.from('staff').update({perms:{}}).eq('user_id',uid);if(er)alert(er.message);else permView(uid)};
+}
 async function staffTab(){
  const isDevel=ME.access==='developer',isOwner=isDevel||ME.access==='owner';
  $('pmain').innerHTML=`<h3>Naya staff add karein</h3><div class="f"><label>Name<input id="sn"></label><label>Post<select id="sp">${POSTS.map(p=>`<option value="${p}">${p}</option>`).join('')}</select></label><label>Gmail<input id="se" type="email"></label><label>Access<select id="sx">${accOpts('staff',isOwner,isDevel)}</select></label>${isOwner?`<label>Management: Student fees<select id="sfa">${lvOpts('none')}</select></label><label>Management: Salary<select id="ssa">${lvOpts('none')}</select></label>`:''}<label>Temporary password (8+ akshar)<input id="spw"></label></div><button id="sadd">Add staff</button> <span id="e"></span><h3>Staff list</h3><div id="sl">Loading...</div>`;
@@ -500,13 +529,14 @@ async function staffTab(){
   const can=r.user_id!==ME.user_id&&r.access!=='developer'&&(r.access!=='owner'||isDevel)&&(isOwner||r.access!=='admin');
   const full=r.access==='owner'||r.access==='developer';
   const pc=(f,a)=>full?'Full':(isOwner?`<select ${a}="${r.user_id}">${lvOpts(r[f])}</select>`:esc(LV[r[f]]||''));
-  return `<div class="stf"><div><b>${esc(r.name)}</b> <small class="mut">${esc(r.post)}</small><br><small class="mut">${esc(r.email)}</small></div><div class="f" style="margin-top:8px"><label>Access${can?`<select data-a="${r.user_id}">${accOpts(r.access,isOwner,isDevel)}</select>`:`<div style="margin-top:4px;font-weight:700;color:var(--ink)">${esc(r.access)}</div>`}</label><label>Fees<div style="margin-top:4px;color:var(--ink)">${pc('fees_access','data-fa')}</div></label><label>Salary<div style="margin-top:4px;color:var(--ink)">${pc('salary_access','data-sa')}</div></label></div>${can?`<div style="margin-top:6px"><button data-pw="${r.user_id}">Password</button> <button class="r" data-rm="${r.user_id}">Remove</button>${isOwner&&!full?` <button class="g" data-ow="${r.user_id}">Make Owner</button>`:''}</div>`:''}</div>`}).join('');
+  return `<div class="stf"><div><b>${esc(r.name)}</b> <small class="mut">${esc(r.post)}</small><br><small class="mut">${esc(r.email)}</small></div><div class="f" style="margin-top:8px"><label>Access${can?`<select data-a="${r.user_id}">${accOpts(r.access,isOwner,isDevel)}</select>`:`<div style="margin-top:4px;font-weight:700;color:var(--ink)">${esc(r.access)}</div>`}</label><label>Fees<div style="margin-top:4px;color:var(--ink)">${pc('fees_access','data-fa')}</div></label><label>Salary<div style="margin-top:4px;color:var(--ink)">${pc('salary_access','data-sa')}</div></label></div>${can?`<div style="margin-top:6px"><button data-pw="${r.user_id}">Password</button> <button class="r" data-rm="${r.user_id}">Remove</button>${isOwner&&!full?` <button class="g" data-pm="${r.user_id}">Permissions</button> <button class="g" data-ow="${r.user_id}">Make Owner</button>`:''}</div>`:''}</div>`}).join('');
  const run=async f=>{try{await f();staffTab()}catch(x){alert(x.message)}};
  $('sl').onchange=e=>{const d=e.target.dataset;
   if(d.a)run(()=>fn({action:'update',user_id:d.a,access:e.target.value}));
   else if(d.fa||d.sa)run(async()=>{const {error}=await sb.from('staff').update(d.fa?{fees_access:e.target.value}:{salary_access:e.target.value}).eq('user_id',d.fa||d.sa);if(error)throw error});
  };
  $('sl').onclick=e=>{const d=e.target.dataset;
+  if(d.pm){permView(d.pm);return}
   if(d.pw){const p=prompt('Is staff ka naya password (8+ akshar)');if(p)run(()=>fn({action:'update',user_id:d.pw,password:p}))}
   else if(d.rm){if(confirm('Is staff ka login hamesha ke liye hata dein?'))run(()=>fn({action:'remove',user_id:d.rm}))}
   else if(d.ow){if(confirm(isDevel?'Ye staff Owner ban jayega. Pakka?':'Ye staff Owner ban jayega aur aap Admin ban jayenge. Pakka?'))run(async()=>{await fn({action:'make_owner',user_id:d.ow});if(!isDevel)location.reload()})}
@@ -591,7 +621,7 @@ async function attendance(list,att,idCol,byClass,pre){
   if(list==='students'){const {data:pv}=await sb.from(att).select('date').lt('date',d).order('date',{ascending:false}).limit(1);if(pv&&pv[0]){const {data:ab}=await sb.rpc('absent_streaks',{d:pv[0].date});(ab||[]).forEach(a=>stk[a.sid]=a)}}
   $('lst').innerHTML=(people||[]).map(p=>`<div class="arow">${avatar(p.photo_url)}<div class="an"><b>${esc(p.name)}</b>${byClass&&p.roll!=null?`<small class="mut">${rollTxt(p.roll)}</small>`:''}${stk[p.id]?`<div class="warnb">⚠ ${stk[p.id].streak} din se absent${stk[p.id].last_present?' · Aakhri baar: '+fmt(stk[p.id].last_present):''} ${stk[p.id].phone?`<a class="cbtn" href="tel:${esc(stk[p.id].phone)}">📞</a>`:''}</div>`:''}</div><div class="att">${['P','A','L'].map(s=>`<label class="ap ${s}"><input type="radio" name="r_${p.id}" value="${s}" ${(cur[p.id]||'P')===s?'checked':''}><span>${s==='P'?'Present':s==='A'?'Absent':'Leave'}</span></label>`).join('')}</div></div>`).join('')||'<p class="mut">Koi nahi.</p>';
   sync();
-  $('sv').hidden=!(people||[]).length;
+  $('sv').hidden=!(people||[]).length||!canEd('attendance');$('allp').hidden=!canEd('attendance');$('lst').style.pointerEvents=canEd('attendance')?'':'none';
   $('sv').onclick=async()=>{
    const rows=(people||[]).map(p=>({[idCol]:p.id,date:$('dt').value,status:document.querySelector(`input[name="r_${p.id}"]:checked`).value}));
    const {error}=await sb.from(att).upsert(rows,{onConflict:idCol+',date'});$('e').className=error?'msg':'ok';$('e').textContent=error?error.message:'Saved ✓';};
@@ -769,7 +799,7 @@ const rankMap=list=>{const g={};list.forEach(r=>(g[r.exam_id]=g[r.exam_id]||[]).
 /* ----- Exams hub ----- */
 function examHub(){
  const t=(k,ic,l)=>`<button data-hk="${k}"><span>${ic}</span>${l}</button>`;
- $('pmain').innerHTML=`<div class="shg" id="hub">${t('marks','📝','Marks entry')}${isAdm()?t('setup','⚙️','Exam setup'):''}${t('results','🏆','Results')}</div><p class="mut"><small>Exam setup: kitne exam honge aur har class ke subject aur marks. Marks entry: exam ke baad marks bharkar Submit karein, result ban jayega.</small></p>`;
+ $('pmain').innerHTML=`<div class="shg" id="hub">${t('marks','📝','Marks entry')}${isAdm()&&canEd('exams')?t('setup','⚙️','Exam setup'):''}${t('results','🏆','Results')}</div><p class="mut"><small>Exam setup: kitne exam honge aur har class ke subject aur marks. Marks entry: exam ke baad marks bharkar Submit karein, result ban jayega.</small></p>`;
  $('hub').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.hk;if(k==='marks')marksEntry();else if(k==='setup')examSetup();else openTab('resulthub',()=>openTab('examhub'))};
 }
 
@@ -846,7 +876,7 @@ async function kLoad(){
  const students=st||[];
  if(!students.length){box.innerHTML='<p class="mut">Is class mein koi student nahi.</p>';return}
  const mk=await fetchMarks(examId,students.map(s=>s.id)),exist={};mk.forEach(m=>exist[m.student_id+'|'+m.subject]=m);
- box.innerHTML=`${cfg.saved?'':'<p class="mut"><small>Is class ka exam setup abhi save nahi hua, default subject (100 marks, pass 33) liye gaye hain.</small></p>'}<p class="mut"><small>Marks likhein. Gair-hazir ke liye AB likhein.</small></p><div class="wrap"><table><tr><th>Roll</th><th>Name</th>${cols.map(c=>`<th>${esc(c.subject)}<br><small class="mut">/ ${c.max_marks}</small></th>`).join('')}</tr>${students.map(s=>`<tr><td>${esc(s.roll)}</td><td>${esc(s.name)}</td>${cols.map(c=>{const m=exist[s.id+'|'+c.subject];return `<td><input style="width:84px;margin:0" inputmode="decimal" data-sid="${s.id}" data-sub="${esc(c.subject)}" data-max="${c.max_marks}" value="${m?(m.absent?'AB':(m.marks??'')):''}"></td>`}).join('')}</tr>`).join('')}</table></div><p style="margin-top:12px"><button id="ksave">💾 Save marks</button> <button class="g" id="ksub">✅ Submit & Result banao</button></p><p id="kmsg"></p>`;
+ box.innerHTML=`${cfg.saved?'':'<p class="mut"><small>Is class ka exam setup abhi save nahi hua, default subject (100 marks, pass 33) liye gaye hain.</small></p>'}<p class="mut"><small>Marks likhein. Gair-hazir ke liye AB likhein.</small></p><div class="wrap"><table><tr><th>Roll</th><th>Name</th>${cols.map(c=>`<th>${esc(c.subject)}<br><small class="mut">/ ${c.max_marks}</small></th>`).join('')}</tr>${students.map(s=>`<tr><td>${esc(s.roll)}</td><td>${esc(s.name)}</td>${cols.map(c=>{const m=exist[s.id+'|'+c.subject];return `<td><input style="width:84px;margin:0" inputmode="decimal" data-sid="${s.id}" data-sub="${esc(c.subject)}" data-max="${c.max_marks}" value="${m?(m.absent?'AB':(m.marks??'')):''}"></td>`}).join('')}</tr>`).join('')}</table></div>${canEd('exams')?'<p style="margin-top:12px"><button id="ksave">💾 Save marks</button> <button class="g" id="ksub">✅ Submit & Result banao</button></p>':''}<p id="kmsg"></p>`;
  const ctx={examId,cls,exist,students,cfg};
  const msg=(t,ok)=>{$('kmsg').className=ok?'ok':'msg';$('kmsg').textContent=t};
  const save=async()=>{
@@ -1340,7 +1370,7 @@ async function calendarView(){
  const t0=today(),t1=addDays(t0,N-1);
  const {data,error}=await sb.from('school_days').select('*').gte('day',t0).lte('day',t1);
  if(error){pm.innerHTML=`<p class="msg">${esc(error.message)}</p>`;return}
- const map=Object.fromEntries((data||[]).map(r=>[r.day,r])),ed=isAdm();
+ const map=Object.fromEntries((data||[]).map(r=>[r.day,r])),ed=canEd('calendar');
  const chip={open:['🏫','Khula','ok'],half:['🌓','Half day','warn'],closed:['🚫','Band','bad'],off:['📅','Sunday off','bad']};
  pm.innerHTML=`<p class="mut"><small>Normal: Sunday band, Friday half day, baaki din khula. ${ed?'Kisi din ko badalne ke liye neeche ke button dabayein.':'Sirf Principal, Owner ya Admin badal sakte hain.'}</small></p><div class="f"><label>Kitne din dikhayein<select id="cn"><option value="7">7</option><option value="14">14</option><option value="30">30</option></select></label></div><div id="cal"></div>`;
  $('cn').value=String(N);$('cn').onchange=()=>{window.calN=+$('cn').value;calendarView()};
@@ -1606,7 +1636,7 @@ async function studentsHub(){
  const T2=Object.fromEntries((tr.data||[]).map(r=>[r.sid,r]));
  const cnt={},weak={};
  (sr.data||[]).filter(s=>s.status!=='passed_out').forEach(s=>{cnt[s.class]=(cnt[s.class]||0)+1;if((T2[s.id]||{}).last_level==='weak')weak[s.class]=(weak[s.class]||0)+1});
- const top=[['all','👥','All students'],['missing','⚠️','Missing info'],isAdm()?['add','➕','Add student']:null].filter(Boolean);
+ const top=[['all','👥','All students'],['missing','⚠️','Missing info'],canEd('students')?['add','➕','Add student']:null].filter(Boolean);
  pm.innerHTML=`${finderHtml('sq')}<div class="shg" id="hub">${top.map(([k,ic,l])=>`<button data-hk="${k}"><span>${ic}</span>${l}</button>`).join('')}</div><h3>📁 Classes</h3><div class="shg" id="cls">${CONFIG.classes.map(c=>`<button data-c="${c}"><span>📁</span><span>${classLabel(c)}<br><small class="mut">${cnt[c]||0} students${weak[c]?' · ⚠ '+weak[c]+' weak':''}</small></span></button>`).join('')}</div><p class="mut"><small>Class kholkar students, study tracker, attendance aur fees dekhein.</small></p>`;
  $('hub').onclick=e=>{const b=e.target.closest('button');if(b)hubGo(b.dataset.hk,()=>openTab('students'))};
  $('cls').onclick=e=>{const b=e.target.closest('button');if(b)classPage(b.dataset.c)};
@@ -1623,7 +1653,7 @@ async function classPage(cls){
  const T2=Object.fromEntries((tr.data||[]).map(r=>[r.sid,r])),B=Object.fromEntries((br.data||[]).map(b=>[b.pid,b]));
  const rows=sr.data.map(s=>{const t=T2[s.id]||{},b=B[s.id]||{};return {s,t,due:(+b.charged||0)-(+b.paid||0)-(+b.discounted||0)}});
  const cn=l=>rows.filter(r=>r.t.last_level===l).length;
- pm.innerHTML=`<div class="shg" id="cact">${isAdm()?'<button data-a="add"><span>➕</span>Add student</button><button data-a="subj"><span>📚</span>Subjects</button>':''}${tch?'<button data-a="att"><span>✅</span>Attendance</button><button data-a="idc"><span>🪪</span>ID cards (PDF)</button>':''}${seeFees?'<button data-a="fee"><span>💰</span>Fees</button>':''}</div><p id="cmsg" class="ok"></p><p class="mut" style="margin:10px 0">${rows.length} students${tch?` · 🟢 ${cn('excellent')+cn('good')} · 🟡 ${cn('average')} · 🔴 ${cn('weak')}`:''}</p><div class="f"><label>Search<input id="cq" placeholder="Naam"></label>${tch?`<label>Study level<select id="cf"><option value="">Sab</option><option value="weak">Weak (dhyan dein)</option><option value="average">Average</option><option value="good">Good</option><option value="excellent">Excellent</option><option value="none">Tracker nahi bhara</option></select></label>`:''}</div><div class="wrap" id="cl2"></div>`;
+ pm.innerHTML=`<div class="shg" id="cact">${canEd('students')?'<button data-a="add"><span>➕</span>Add student</button><button data-a="subj"><span>📚</span>Subjects</button>':''}${tch?'<button data-a="att"><span>✅</span>Attendance</button><button data-a="idc"><span>🪪</span>ID cards (PDF)</button>':''}${seeFees?'<button data-a="fee"><span>💰</span>Fees</button>':''}</div><p id="cmsg" class="ok"></p><p class="mut" style="margin:10px 0">${rows.length} students${tch?` · 🟢 ${cn('excellent')+cn('good')} · 🟡 ${cn('average')} · 🔴 ${cn('weak')}`:''}</p><div class="f"><label>Search<input id="cq" placeholder="Naam"></label>${tch?`<label>Study level<select id="cf"><option value="">Sab</option><option value="weak">Weak (dhyan dein)</option><option value="average">Average</option><option value="good">Good</option><option value="excellent">Excellent</option><option value="none">Tracker nahi bhara</option></select></label>`:''}</div><div class="wrap" id="cl2"></div>`;
  const draw=()=>{
   const q=$('cq').value.trim().toLowerCase(),f=tch?$('cf').value:'';
   const list=rows.filter(r=>(!q||String(r.s.name).toLowerCase().includes(q))&&(!f||(f==='none'?!r.t.last_level:r.t.last_level===f)));
@@ -1697,7 +1727,7 @@ async function mgmtList(type,pre){
 }
 
 async function profile(type,id){
- const stu=type==='student',lv=lvl(type),see=lv!=='none',ed=lv==='edit',FL=stu?STU_F:EMP_F;
+ const stu=type==='student',EDS=type==='student'?canEd('students'):canEd('staffmgr'),lv=lvl(type),see=lv!=='none',ed=lv==='edit',FL=stu?STU_F:EMP_F;
  const bk=backTo||(()=>openTab(lastTab));backTo=null;
  $('pmain').innerHTML='<p class="mut">Loading...</p>';
  if(see)await sb.rpc('run_accrual');
@@ -1740,8 +1770,8 @@ async function profile(type,id){
  const details=FL.filter(f=>f[2]!=='photo'&&f[0]!=='title').map(([k,l])=>`<tr><th>${esc(l.split(' (')[0].split(' /')[0])}</th><td>${esc(p[k])}</td></tr>`).join('');
  let h='\u0001details\u0001';
  if(window.pTabFor!==id){window.pTab='details';window.pTabFor=id}
- h+=`<div style="${card}">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="" style="height:90px;border-radius:8px;margin-bottom:8px"><br>`:''}<table>${details}</table>${isAdm()?`<p><button class="g" id="ped">Edit details</button></p><div id="pedit" hidden>${FL.map(f=>inp(f,'p_')).join('')}<button id="psv">Save details</button> <span id="pem" class="msg"></span></div>`:''}</div>`;
- if(stu&&isAdm())h+=`<div style="${card}"><b>🪪 Aadhaar number</b> <small class="mut">(sirf Admin ko dikhta hai)</small><p id="aadtxt" style="font:700 20px var(--f);letter-spacing:.08em;margin:8px 0">${aad?maskA(aad):'— abhi daala nahi —'}</p>${aad?'<p><button id="aadshow">👁 Dikhayein</button></p>':''}<label>${aad?'Naya number (badalne ke liye)':'Aadhaar number (12 ank)'}<input id="aadin" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012"></label><button id="aadsave">Save Aadhaar</button> <span id="aadm" class="msg"></span></div>`;
+ h+=`<div style="${card}">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="" style="height:90px;border-radius:8px;margin-bottom:8px"><br>`:''}<table>${details}</table>${EDS?`<p><button class="g" id="ped">Edit details</button></p><div id="pedit" hidden>${FL.map(f=>inp(f,'p_')).join('')}<button id="psv">Save details</button> <span id="pem" class="msg"></span></div>`:''}</div>`;
+ if(stu&&isAdm()&&EDS)h+=`<div style="${card}"><b>🪪 Aadhaar number</b> <small class="mut">(sirf Admin ko dikhta hai)</small><p id="aadtxt" style="font:700 20px var(--f);letter-spacing:.08em;margin:8px 0">${aad?maskA(aad):'— abhi daala nahi —'}</p>${aad?'<p><button id="aadshow">👁 Dikhayein</button></p>':''}<label>${aad?'Naya number (badalne ke liye)':'Aadhaar number (12 ank)'}<input id="aadin" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012"></label><button id="aadsave">Save Aadhaar</button> <span id="aadm" class="msg"></span></div>`;
  h+='\u0001study\u0001';
  if(stu&&isTeach()){
   const sc=trk.filter(x=>x.score!=null).map(x=>+x.score),avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:null,lastL=(trk.find(x=>x.level)||{}).level;
@@ -1799,17 +1829,17 @@ async function profile(type,id){
   const tabs=['details','fee','fam','study','promo','res'].filter(k=>secs[k]&&secs[k].trim()),cur=tabs.includes(window.pTab)?window.pTab:'details';
   const waN=(()=>{let n=String(p.phone||'').replace(/\D/g,'');if(n.length===10)n='91'+n;return /^\d{11,15}$/.test(n)?n:''})();
   const mi=[];
-  if(isAdm())mi.push(['edit','✏️','Edit details']);
+  if(EDS)mi.push(['edit','✏️','Edit details']);
   if(stu)mi.push(['idcard','🪪','ID Card (PDF)'],['idpng','🖼️','ID Card (PNG)']);
   const PH=[['phone','Papa'],['mother_phone','Mummy'],['other_phone','Other']].filter(x=>p[x[0]]);
   PH.forEach(([k,l])=>mi.push(['call:'+k,'📞','Call · '+l]));
   PH.forEach(([k,l])=>{if(normPh(p[k]))mi.push(['wa:'+k,'💬','WhatsApp · '+l])});
   if(stu&&see)mi.push(['rem','🔔','Fee reminder']);
   if(see)mi.push(['slip','🧾',stu?'Fee slip (PDF)':'Salary slip (PDF)']);
-  if(stu&&isAdm())mi.push(['left','🚪','School chhoda / Passed out']);
-  if(isAdm())mi.push(['del','🗑',stu?'Delete student':'Delete staff member']);
+  if(stu&&EDS)mi.push(['left','🚪','School chhoda / Passed out']);
+  if(EDS)mi.push(['del','🗑',stu?'Delete student':'Delete staff member']);
   const hdr=`<div class="phd"><div style="display:flex;align-items:center;gap:10px">${p.photo_url?`<img class="av" style="width:56px;height:56px;margin:0" src="${esc(p.photo_url)}" alt="">`:''}<div><b style="font-size:18px">${esc(p.name)}</b><br><small class="mut">${stu?classLabel(p.class)+(p.roll!=null?' · '+rollTxt(p.roll):'')+(p.admission_no?' · Adm '+esc(p.admission_no):''):esc(p.post||'')}</small></div></div><div class="pm"><button id="pdots" aria-label="Menu">⋮</button><div id="pmbox" hidden>${mi.map(([k,ic,l])=>`<button data-m="${k}" class="${k==='del'?'dng':''}"><span>${ic}</span>${l}</button>`).join('')}</div></div></div>`;
-  const rollBox=stu&&isAdm()?`<div style="${card}"><div class="f"><label>Roll no<input id="rq" type="number" min="1" value="${p.roll==null?'':p.roll}"></label></div><button id="rqs">Save roll no</button> <span id="rqm" class="msg"></span><p class="mut"><small>Ek class mein ek roll no sirf ek hi bachhe ka ho sakta hai.</small></p></div>`:'';
+  const rollBox=stu&&EDS?`<div style="${card}"><div class="f"><label>Roll no<input id="rq" type="number" min="1" value="${p.roll==null?'':p.roll}"></label></div><button id="rqs">Save roll no</button> <span id="rqm" class="msg"></span><p class="mut"><small>Ek class mein ek roll no sirf ek hi bachhe ka ho sakta hai.</small></p></div>`:'';
   h=hdr+rollBox+`<div class="ptabs" id="ptabs">${tabs.map(k=>`<button data-t="${k}" class="${k===cur?'on':''}">${TL[k]}</button>`).join('')}</div>`+tabs.map(k=>`<div class="ptab" data-t="${k}" ${k===cur?'':'hidden'}>${secs[k]}</div>`).join('');
  }
  $('pmain').innerHTML=h;
@@ -1900,7 +1930,7 @@ async function profile(type,id){
    if(error)$('aadm').textContent=error.message;else profile(type,id);
   };
  }
- if(isAdm()){
+ if(EDS){
   FL.forEach(([k,,t])=>{const el=$('p_'+k);if(el&&t!=='photo')el.value=p[k]==null?'':String(p[k])});
   $('ped').onclick=()=>{$('pedit').hidden=!$('pedit').hidden};
   $('psv').onclick=async()=>{

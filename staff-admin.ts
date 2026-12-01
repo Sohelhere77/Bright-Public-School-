@@ -16,10 +16,12 @@ Deno.serve(async (req) => {
     const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
     const { data: { user } } = await admin.auth.getUser(token);
     if (!user) return json({ error: "Pehle login karein" });
-    const { data: me } = await admin.from("staff").select("access").eq("user_id", user.id).maybeSingle();
-    if (!me || !["developer", "owner", "admin"].includes(me.access)) return json({ error: "Sirf Admin ye kar sakta hai" });
+    const { data: me } = await admin.from("staff").select("access,perms").eq("user_id", user.id).maybeSingle();
+    if (!me) return json({ error: "Sirf staff ye kar sakta hai" });
     const isDev = me.access === "developer";
     const isOwner = isDev || me.access === "owner";
+    const lvStaff = isOwner ? "edit" : ((me.perms && me.perms.staffmgr) || (me.access === "admin" ? "edit" : "none"));
+    if (lvStaff !== "edit") return json({ error: "Staff manage karne ki permission nahi hai" });
     const levels = isDev ? ["owner", "admin", "teacher", "staff"] : isOwner ? ["admin", "teacher", "staff"] : ["teacher", "staff"];
     const b = await req.json();
 
