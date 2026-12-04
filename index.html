@@ -756,10 +756,10 @@ async function mgtHub(){
  const none=Promise.resolve({data:[]});
  const [a,b]=await Promise.all([sf?sb.rpc('balances',{t:'student'}):none,ss?sb.rpc('balances',{t:'employee'}):none]);
  const tot=r=>(r.data||[]).reduce((s,x)=>s+Math.max((+x.charged||0)-(+x.paid||0)-(+x.discounted||0),0),0);
- pm.innerHTML=`<div id="mgb"></div>${sf?finderHtml('mq'):''}<div class="shg" id="mg">${sf?`<button data-k="fees"><span>💰</span><span>Fees<br><small class="mut">Baki: ${money(tot(a))}</small></span></button>`:''}${ss?`<button data-k="salary"><span>💼</span><span>Salary<br><small class="mut">Baki: ${money(tot(b))}</small></span></button>`:''}<button data-k="report"><span>📊</span>Report</button><button data-k="remind"><span>🔔</span>Fee reminders</button>${lvl('student')==='edit'?'<button data-k="feesetup"><span>⚙️</span>Fee setup</button>':''}</div>`;
+ pm.innerHTML=`<div id="mgb"></div>${sf?finderHtml('mq'):''}<div class="shg" id="mg">${sf?`<button data-k="fees"><span>💰</span><span>Fees<br><small class="mut">Baki: ${money(tot(a))}</small></span></button>`:''}${ss?`<button data-k="salary"><span>💼</span><span>Salary<br><small class="mut">Baki: ${money(tot(b))}</small></span></button>`:''}<button data-k="report"><span>📊</span>Report</button><button data-k="history"><span>🧾</span>Fee History</button><button data-k="remind"><span>🔔</span>Fee reminders</button>${lvl('student')==='edit'?'<button data-k="feesetup"><span>⚙️</span>Fee setup</button>':''}</div>`;
  if(sf)remindList().then(gs=>{const n=gs.filter(g=>g.auto).length;if(n&&$('mgb'))$('mgb').innerHTML=`<div class="dayb warn"><span class="dbi">🔔</span><div><b>${n} families ko fee reminder bhejna baaki hai</b><br><button id="mgr" style="margin-top:6px">Reminder kholein</button></div></div>`;if($('mgr'))$('mgr').onclick=reminderView}).catch(()=>{});
  if(sf)bindFinder('mq',id=>openStudent(id,'fee',()=>openTab('mgthub')));
- $('mg').onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.k==='report')reportView();else if(x.dataset.k==='remind')reminderView();else if(x.dataset.k==='feesetup')feeSetup();else openTab(x.dataset.k,()=>openTab('mgthub'))};
+ $('mg').onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.k==='report')reportView();else if(x.dataset.k==='remind')reminderView();else if(x.dataset.k==='history')feeHistoryView();else if(x.dataset.k==='feesetup')feeSetup();else openTab(x.dataset.k,()=>openTab('mgthub'))};
 }
 
 /* ---------- Exams, Marks & Results ---------- */
@@ -1614,6 +1614,70 @@ const rcptMsg=(kind,amt,dt,names,pending)=>{
  hn:{payment:`✅ FEES MILI\n\n🏫 ${sch}\n👦 ${nm}\n💰 Mili: ${a} (${d})\n📌 Ab baki: ${pd}\n\n– ${abbr} Management`,charge:`➕ FEES UPDATE\n\n🏫 ${sch}\n👦 ${nm}\n💰 Judi: ${a} (${d})\n📌 Ab baki: ${pd}\n\n– ${abbr} Management`,discount:`➖ FEES UPDATE\n\n🏫 ${sch}\n👦 ${nm}\n💰 Discount: ${a} (${d})\n📌 Ab baki: ${pd}\n\n– ${abbr} Management`}};
  return T3[lg][kind];
 };
+/* ---------- Fee History ---------- */
+async function feeHistoryView(o){
+ o=o||{};
+ const F=window.fhS||(window.fhS={p:'month',k:'payment',cls:'',q:'',g:false});
+ if(o.q!==undefined)F.q=o.q;
+ setView('Fee History',o.back||(()=>openTab('mgthub')));
+ const pm=$('pmain');
+ pm.innerHTML=`<div class="f"><label>Samay<select id="hp"><option value="week">Pichhle 7 din</option><option value="month">Is mahina (1 tarikh se)</option><option value="3m">Pichhle 3 mahine</option><option value="year">Is saal (1 April se)</option><option value="all">Sab</option><option value="c">Custom (date se date)</option></select></label><label>Kya dikhayein<select id="hk"><option value="payment">Sirf mili hui fees</option><option value="all">Sab entry (judi / discount bhi)</option></select></label><label>Class<select id="hc"><option value="">Sab</option>${CONFIG.classes.map(c=>`<option value="${c}">${classLabel(c)}</option>`).join('')}</select></label><label>Search (naam / roll / note)<input id="hq" placeholder="jaise: Aman"></label><label id="hl1" hidden>Shuru tarikh<input id="hd1" type="date" value="${today()}"></label><label id="hl2" hidden>Aakhri tarikh<input id="hd2" type="date" value="${today()}"></label></div><p><label style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="hg" style="width:auto;margin:0"> Family-wise dikhayein</label> <button class="g" id="hcsv" hidden>⬇ CSV</button></p><div id="hsum"></div><div class="wrap" id="hl"></div>`;
+ $('hp').value=F.p;$('hk').value=F.k;$('hc').value=F.cls;$('hq').value=F.q;$('hg').checked=F.g;
+ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ const range=()=>{
+  const p=$('hp').value,e=new Date(today()+'T12:00:00');let s=new Date(e),en=new Date(e);
+  if(p==='week')s.setDate(s.getDate()-6);
+  else if(p==='month')s=new Date(e.getFullYear(),e.getMonth(),1,12);
+  else if(p==='3m'){s=new Date(e.getFullYear(),e.getMonth()-3,e.getDate()+1,12)}
+  else if(p==='year'){s=new Date(e.getMonth()>=3?e.getFullYear():e.getFullYear()-1,3,1,12)}
+  else if(p==='all'){s=new Date('2000-01-01T12:00:00');en=new Date('2100-01-01T12:00:00')}
+  else{s=new Date(($('hd1').value||today())+'T12:00:00');en=new Date(($('hd2').value||today())+'T12:00:00')}
+  return [iso(s),iso(en)];
+ };
+ let rows=[],last=null;
+ const LBL={payment:'Fee received',charge:'Extra charge',discount:'Discount / waiver'};
+ const draw=()=>{
+  F.p=$('hp').value;F.k=$('hk').value;F.cls=$('hc').value;F.q=$('hq').value;F.g=$('hg').checked;
+  $('hl1').hidden=$('hl2').hidden=F.p!=='c';
+  const q=F.q.trim().toLowerCase();
+  let list=rows.filter(r=>(F.k==='all'||r.kind==='payment')&&(!F.cls||r.class===F.cls)&&(!q||[r.name,r.title,r.note,String(r.roll==null?'':r.roll),r.by_name,r.class].some(x=>String(x||'').toLowerCase().includes(q))));
+  const sum=k=>list.filter(r=>r.kind===k).reduce((a,r)=>a+ +r.amount,0);
+  $('hsum').innerHTML=`<div class="shg" style="margin:6px 0 10px"><div class="chip P"><b>${money(sum('payment'))}</b><small>Fee received</small></div>${F.k==='all'?`<div class="chip L"><b>${money(sum('charge'))}</b><small>Extra charge</small></div><div class="chip A"><b>${money(sum('discount'))}</b><small>Discount / waiver</small></div>`:''}</div>`;
+  let items;
+  if(F.g){
+   const G={};list.filter(r=>r.kind==='payment').forEach(r=>{const k=r.family_id||r.student_id;(G[k]=G[k]||{names:new Set(),n:0,tot:0,date:r.paid_on,rows:[]});const g=G[k];g.names.add(fullName(r));g.n++;g.tot+=+r.amount;if(r.paid_on>g.date)g.date=r.paid_on;g.rows.push(r)});
+   items=Object.values(G).sort((a,b)=>a.date<b.date?1:-1).map(g=>({date:g.date,who:[...g.names].join(', '),cls:g.rows.map(r=>classLabel(r.class)).filter((x,i,a)=>a.indexOf(x)===i).join(' | '),kind:'payment',amt:g.tot,note:g.n+' entries',by:'',id:g.rows[0].student_id}));
+  }else{
+   const used=new Set(),out=[];
+   list.forEach((r,i)=>{
+    if(used.has(i))return;
+    if(r.kind==='payment'&&String(r.note||'').startsWith('Family payment')){
+     const grp=[];list.forEach((x,j)=>{if(!used.has(j)&&x.kind==='payment'&&x.created_at===r.created_at&&String(x.note||'')===String(r.note||'')){used.add(j);grp.push(x)}});
+     out.push({date:r.paid_on,who:grp.map(x=>fullName(x)+' ('+money(x.amount)+')').join(', '),cls:'👨‍👩‍👧 Family',kind:'payment',amt:grp.reduce((a,x)=>a+ +x.amount,0),note:String(r.note||'').replace(/^Family payment:?\s*/,''),by:r.by_name||'',id:r.student_id,fam:1});
+    }else{used.add(i);out.push({date:r.paid_on,who:fullName(r),cls:classLabel(r.class)+(r.roll!=null?' · '+rollTxt(r.roll):''),kind:r.kind,amt:+r.amount,note:(r.auto?'Monthly (auto)':(r.note||'')),by:r.by_name||'',id:r.student_id})}
+   });
+   items=out;
+  }
+  last=items;$('hcsv').hidden=!items.length;
+  $('hl').innerHTML=items.length?`<table><tr><th>Date</th><th>Name</th><th>Class</th><th>Type</th><th>Amount</th><th>Note</th><th>Received by</th><th></th></tr>${items.slice(0,800).map((x,i)=>`<tr><td>${fmt(x.date)}</td><td>${esc(x.who)}</td><td>${x.cls}</td><td>${x.fam?'👨‍👩‍👧 ':''}${LBL[x.kind]}</td><td style="font-weight:700;color:${x.kind==='payment'?'var(--ok)':'var(--ink)'}">${x.kind==='payment'?'+':x.kind==='discount'?'−':''}${money(x.amt)}</td><td>${esc(x.note)}</td><td>${esc(x.by)}</td><td>${x.id?`<button class="g" data-o="${x.id}">Open</button>`:''}</td></tr>`).join('')}</table>`:'<p class="mut">Koi entry nahi mili.</p>';
+ };
+ const load=async()=>{
+  $('hl').innerHTML='<p class="mut">Loading...</p>';
+  const [d1,d2]=range();
+  try{rows=await fetchAll(()=>sb.rpc('fee_history',{d1,d2}))}catch(e){$('hl').innerHTML=`<p class="msg">${esc(e.message)}</p>`;return}
+  draw();
+ };
+ $('hp').onchange=load;$('hd1').onchange=load;$('hd2').onchange=load;
+ ['hk','hc','hg'].forEach(i=>$(i).onchange=draw);$('hq').oninput=draw;
+ $('hl').onclick=e=>{const id=e.target.dataset.o;if(id){backTo=()=>feeHistoryView();window.pTabFor=id;window.pTab='fee';profile('student',id)}};
+ $('hcsv').onclick=()=>{
+  if(!last)return;const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+  const csv='\ufeff'+[['Date','Name','Class','Type','Amount','Note','Received by'],...last.map(x=>[x.date,x.who,String(x.cls).replace(/<[^>]*>/g,''),x.kind,x.amt,x.note,x.by])].map(a=>a.map(q).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='fee-history.csv';document.body.appendChild(a);a.click();a.remove();
+ };
+ load();
+}
+
 /* ---------- Students hub (class-wise) / Staff hub / Study tracker ---------- */
 const classLabel=c=>{const n=/^\d+$/.test(c);if(L==='hi')return n?'कक्षा '+c:({Nursery:'नर्सरी',LKG:'एलकेजी',UKG:'यूकेजी'}[c]||c);return n?'Class '+c:c};
 const SUBJ=['General','Hindi','English','Maths','EVS / Science','GK','Computer','Drawing','Rhymes / Oral','Behaviour'];
@@ -1834,7 +1898,7 @@ async function profile(type,id){
   const PH=[['phone','Papa'],['mother_phone','Mummy'],['other_phone','Other']].filter(x=>p[x[0]]);
   PH.forEach(([k,l])=>mi.push(['call:'+k,'📞','Call · '+l]));
   PH.forEach(([k,l])=>{if(normPh(p[k]))mi.push(['wa:'+k,'💬','WhatsApp · '+l])});
-  if(stu&&see)mi.push(['rem','🔔','Fee reminder']);
+  if(stu&&see)mi.push(['rem','🔔','Fee reminder'],['hist','🧾','Fee History']);
   if(see)mi.push(['slip','🧾',stu?'Fee slip (PDF)':'Salary slip (PDF)']);
   if(stu&&EDS)mi.push(['left','🚪','School chhoda / Passed out']);
   if(EDS)mi.push(['del','🗑',stu?'Delete student':'Delete staff member']);
@@ -1886,6 +1950,7 @@ async function profile(type,id){
      const msg=(stu&&see&&due>0)?(hi?`नमस्ते, ${p.name} की ${money(due)} फीस बाकी है। कृपया जल्द जमा करें।`:en?`Hello, ${p.name}'s fee of ${money(due)} is pending. Please pay soon.`:`Namaste, ${p.name} ki ${money(due)} fees baki hai. Kripya jald jama karein.`):(hi?`नमस्ते, ${sch} की ओर से।`:en?`Hello, this is ${sch}.`:`Namaste, ${sch} ki taraf se.`);
      window.open('https://wa.me/'+waN+'?text='+encodeURIComponent(msg+' — '+sch),'_blank');
     }
+    else if(k==='hist')feeHistoryView({q:p.name,back:()=>{window.pTab='fee';profile(type,id)}});
     else if(k==='rem'){const t=document.querySelector('#ptabs button[data-t="fee"]');if(t)t.click();const c=$('rmw');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})}
     else if(k==='slip')await slipAct('pdf',type,p,pending,due);
     else if(k==='left'){

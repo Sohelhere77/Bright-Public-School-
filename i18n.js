@@ -395,6 +395,14 @@ window.I18N={
 "Edge Function purana hai. Supabase mein staff-admin ka naya code (staff-admin.ts) paste karke Deploy karein.":["एज फ़ंक्शन पुराना है। Supabase में staff-admin का नया कोड (staff-admin.ts) पेस्ट करके डिप्लॉय करें।","The Edge Function is outdated. Paste the new staff-admin code (staff-admin.ts) in Supabase and Deploy."],
 "Staff manage karne ki permission nahi hai":["स्टाफ संभालने की अनुमति नहीं है","You do not have permission to manage staff"],
 "Sirf staff ye kar sakta hai":["सिर्फ़ स्टाफ यह कर सकता है","Only staff can do this"],
+/* v13: fee history */
+"Fee History":["फीस इतिहास","Fee History"],
+"Pichhle 7 din":["पिछले 7 दिन","Last 7 days"],"Pichhle 3 mahine":["पिछले 3 महीने","Last 3 months"],"Is saal (1 April se)":["इस साल (1 अप्रैल से)","This year (from 1 April)"],
+"Kya dikhayein":["क्या दिखाएँ","What to show"],"Sirf mili hui fees":["सिर्फ़ मिली हुई फीस","Only fees received"],
+"Sab entry (judi / discount bhi)":["सब एंट्री (जुड़ी / छूट भी)","All entries (added / discount too)"],
+"Search (naam / roll / note)":["खोजें (नाम / रोल / नोट)","Search (name / roll / note)"],"jaise: Aman":["जैसे: अमन","e.g. Aman"],
+"Family-wise dikhayein":["परिवार के हिसाब से दिखाएँ","Show family-wise"],"Received by":["किसने लिया","Received by"],"Type":["प्रकार","Type"],
+"Koi entry nahi mili.":["कोई एंट्री नहीं मिली।","No entries found."],"👨‍👩‍👧 Family":["👨‍👩‍👧 परिवार","👨‍👩‍👧 Family"],"Monthly (auto)":["मासिक (ऑटो)","Monthly (auto)"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
