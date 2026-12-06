@@ -403,6 +403,14 @@ window.I18N={
 "Search (naam / roll / note)":["खोजें (नाम / रोल / नोट)","Search (name / roll / note)"],"jaise: Aman":["जैसे: अमन","e.g. Aman"],
 "Family-wise dikhayein":["परिवार के हिसाब से दिखाएँ","Show family-wise"],"Received by":["किसने लिया","Received by"],"Type":["प्रकार","Type"],
 "Koi entry nahi mili.":["कोई एंट्री नहीं मिली।","No entries found."],"👨‍👩‍👧 Family":["👨‍👩‍👧 परिवार","👨‍👩‍👧 Family"],"Monthly (auto)":["मासिक (ऑटो)","Monthly (auto)"],
+/* v14 */
+"📝 Noted":["📝 नोट किया","📝 Noted"],"Noted ✓":["नोट किया ✓","Noted ✓"],"📝 Noted (offline record)":["📝 नोट (ऑफ़लाइन रिकॉर्ड)","📝 Noted (offline record)"],
+"Offline (register / cash) liya ya baat hui to yahan likh lein. Isse record bacha rehta hai.":["ऑफ़लाइन (रजिस्टर / नकद) लिया या बात हुई तो यहाँ लिख लें। इससे रिकॉर्ड बचा रहता है।","If you took it offline (register / cash) or spoke to the parent, note it here. This keeps the record."],
+"Amount ₹ (optional)":["राशि ₹ (वैकल्पिक)","Amount ₹ (optional)"],
+"Ye amount fee mein bhi jodein (Fee received)":["यह राशि फीस में भी जोड़ें (फीस मिली)","Also add this amount to the fee (Fee received)"],
+"jaise: register mein likha, parents ne offline diya":["जैसे: रजिस्टर में लिखा, अभिभावक ने ऑफ़लाइन दिया","e.g. written in the register, parents paid offline"],
+"Pehle bachha chunein":["पहले बच्चा चुनें","Choose a child first"],"Amount ya note likhein":["राशि या नोट लिखें","Enter an amount or a note"],
+"Is note ko hata dein?":["इस नोट को हटा दें?","Delete this note?"],"/ month":["/ माह","/ month"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]

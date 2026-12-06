@@ -186,6 +186,7 @@ html[data-theme="dark"] .bdayT .card.bd{background:rgba(255,255,255,.12);color:#
 .fcPay{background:var(--surface2);border:1px dashed var(--accent);border-radius:12px;padding:12px 14px;margin-top:8px}
 .warnb{color:var(--red);font-size:13px;font-weight:700;margin-top:2px}
 .warnb .cbtn{padding:2px 8px;font-size:12px}
+.famRow{background:var(--surface2);border-radius:8px;padding:6px 10px;margin-top:8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1621,7 +1622,7 @@ async function feeHistoryView(o){
  if(o.q!==undefined)F.q=o.q;
  setView('Fee History',o.back||(()=>openTab('mgthub')));
  const pm=$('pmain');
- pm.innerHTML=`<div class="f"><label>Samay<select id="hp"><option value="week">Pichhle 7 din</option><option value="month">Is mahina (1 tarikh se)</option><option value="3m">Pichhle 3 mahine</option><option value="year">Is saal (1 April se)</option><option value="all">Sab</option><option value="c">Custom (date se date)</option></select></label><label>Kya dikhayein<select id="hk"><option value="payment">Sirf mili hui fees</option><option value="all">Sab entry (judi / discount bhi)</option></select></label><label>Class<select id="hc"><option value="">Sab</option>${CONFIG.classes.map(c=>`<option value="${c}">${classLabel(c)}</option>`).join('')}</select></label><label>Search (naam / roll / note)<input id="hq" placeholder="jaise: Aman"></label><label id="hl1" hidden>Shuru tarikh<input id="hd1" type="date" value="${today()}"></label><label id="hl2" hidden>Aakhri tarikh<input id="hd2" type="date" value="${today()}"></label></div><p><label style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="hg" style="width:auto;margin:0"> Family-wise dikhayein</label> <button class="g" id="hcsv" hidden>⬇ CSV</button></p><div id="hsum"></div><div class="wrap" id="hl"></div>`;
+ pm.innerHTML=`<div class="f"><label>Samay<select id="hp"><option value="week">Pichhle 7 din</option><option value="month">Is mahina (1 tarikh se)</option><option value="3m">Pichhle 3 mahine</option><option value="year">Is saal (1 April se)</option><option value="all">Sab</option><option value="c">Custom (date se date)</option></select></label><label>Kya dikhayein<select id="hk"><option value="payment">Sirf mili hui fees</option><option value="all">Sab entry (judi / discount bhi)</option></select></label><label>Class<select id="hc"><option value="">Sab</option>${CONFIG.classes.map(c=>`<option value="${c}">${classLabel(c)}</option>`).join('')}</select></label><label>Search (naam / roll / note)<input id="hq" placeholder="jaise: Aman"></label><label id="hl1" hidden>Shuru tarikh<input id="hd1" type="date" value="${today()}"></label><label id="hl2" hidden>Aakhri tarikh<input id="hd2" type="date" value="${today()}"></label></div><p><label style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="hg" style="width:auto;margin:0"> Family-wise dikhayein</label> <button class="g" id="hcsv" hidden>⬇ CSV</button> <button id="hnote">📝 Noted</button></p><div id="hnf" class="stf" hidden></div><div id="hsum"></div><div class="wrap" id="hl"></div>`;
  $('hp').value=F.p;$('hk').value=F.k;$('hc').value=F.cls;$('hq').value=F.q;$('hg').checked=F.g;
  const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
  const range=()=>{
@@ -1635,12 +1636,12 @@ async function feeHistoryView(o){
   return [iso(s),iso(en)];
  };
  let rows=[],last=null;
- const LBL={payment:'Fee received',charge:'Extra charge',discount:'Discount / waiver'};
+ const LBL={payment:'Fee received',charge:'Extra charge',discount:'Discount / waiver',note:'📝 Noted'};
  const draw=()=>{
   F.p=$('hp').value;F.k=$('hk').value;F.cls=$('hc').value;F.q=$('hq').value;F.g=$('hg').checked;
   $('hl1').hidden=$('hl2').hidden=F.p!=='c';
   const q=F.q.trim().toLowerCase();
-  let list=rows.filter(r=>(F.k==='all'||r.kind==='payment')&&(!F.cls||r.class===F.cls)&&(!q||[r.name,r.title,r.note,String(r.roll==null?'':r.roll),r.by_name,r.class].some(x=>String(x||'').toLowerCase().includes(q))));
+  let list=rows.filter(r=>(F.k==='all'||r.kind==='payment'||r.kind==='note')&&(!F.cls||r.class===F.cls)&&(!q||[r.name,r.title,r.note,String(r.roll==null?'':r.roll),r.by_name,r.class].some(x=>String(x||'').toLowerCase().includes(q))));
   const sum=k=>list.filter(r=>r.kind===k).reduce((a,r)=>a+ +r.amount,0);
   $('hsum').innerHTML=`<div class="shg" style="margin:6px 0 10px"><div class="chip P"><b>${money(sum('payment'))}</b><small>Fee received</small></div>${F.k==='all'?`<div class="chip L"><b>${money(sum('charge'))}</b><small>Extra charge</small></div><div class="chip A"><b>${money(sum('discount'))}</b><small>Discount / waiver</small></div>`:''}</div>`;
   let items;
@@ -1654,22 +1655,39 @@ async function feeHistoryView(o){
     if(r.kind==='payment'&&String(r.note||'').startsWith('Family payment')){
      const grp=[];list.forEach((x,j)=>{if(!used.has(j)&&x.kind==='payment'&&x.created_at===r.created_at&&String(x.note||'')===String(r.note||'')){used.add(j);grp.push(x)}});
      out.push({date:r.paid_on,who:grp.map(x=>fullName(x)+' ('+money(x.amount)+')').join(', '),cls:'👨‍👩‍👧 Family',kind:'payment',amt:grp.reduce((a,x)=>a+ +x.amount,0),note:String(r.note||'').replace(/^Family payment:?\s*/,''),by:r.by_name||'',id:r.student_id,fam:1});
-    }else{used.add(i);out.push({date:r.paid_on,who:fullName(r),cls:classLabel(r.class)+(r.roll!=null?' · '+rollTxt(r.roll):''),kind:r.kind,amt:+r.amount,note:(r.auto?'Monthly (auto)':(r.note||'')),by:r.by_name||'',id:r.student_id})}
+    }else{used.add(i);out.push({date:r.paid_on,who:fullName(r),cls:classLabel(r.class)+(r.roll!=null?' · '+rollTxt(r.roll):''),kind:r.kind,amt:+r.amount,note:(r.auto?'Monthly (auto)':(r.note||'')),by:r.by_name||'',id:r.student_id,nid:r.isNote?r.id:null})}
    });
    items=out;
   }
   last=items;$('hcsv').hidden=!items.length;
-  $('hl').innerHTML=items.length?`<table><tr><th>Date</th><th>Name</th><th>Class</th><th>Type</th><th>Amount</th><th>Note</th><th>Received by</th><th></th></tr>${items.slice(0,800).map((x,i)=>`<tr><td>${fmt(x.date)}</td><td>${esc(x.who)}</td><td>${x.cls}</td><td>${x.fam?'👨‍👩‍👧 ':''}${LBL[x.kind]}</td><td style="font-weight:700;color:${x.kind==='payment'?'var(--ok)':'var(--ink)'}">${x.kind==='payment'?'+':x.kind==='discount'?'−':''}${money(x.amt)}</td><td>${esc(x.note)}</td><td>${esc(x.by)}</td><td>${x.id?`<button class="g" data-o="${x.id}">Open</button>`:''}</td></tr>`).join('')}</table>`:'<p class="mut">Koi entry nahi mili.</p>';
+  $('hl').innerHTML=items.length?`<table><tr><th>Date</th><th>Name</th><th>Class</th><th>Type</th><th>Amount</th><th>Note</th><th>Received by</th><th></th></tr>${items.slice(0,800).map((x,i)=>`<tr><td>${fmt(x.date)}</td><td>${esc(x.who)}</td><td>${x.cls}</td><td>${x.fam?'👨‍👩‍👧 ':''}${LBL[x.kind]}</td><td style="font-weight:700;color:${x.kind==='payment'?'var(--ok)':'var(--ink)'}">${x.kind==='note'?(x.amt?money(x.amt):'—'):(x.kind==='payment'?'+':x.kind==='discount'?'−':'')+money(x.amt)}</td><td>${esc(x.note)}</td><td>${esc(x.by)}</td><td>${x.id?`<button class="g" data-o="${x.id}">Open</button>`:''}${x.nid?` <button class="r" data-dn="${x.nid}">Delete</button>`:''}</td></tr>`).join('')}</table>`:'<p class="mut">Koi entry nahi mili.</p>';
  };
  const load=async()=>{
   $('hl').innerHTML='<p class="mut">Loading...</p>';
   const [d1,d2]=range();
   try{rows=await fetchAll(()=>sb.rpc('fee_history',{d1,d2}))}catch(e){$('hl').innerHTML=`<p class="msg">${esc(e.message)}</p>`;return}
+  try{const nt=await fetchAll(()=>sb.from('fee_notes').select('*,students(name,title,class,roll,family_id)').gte('on_date',d1).lte('on_date',d2));nt.forEach(n=>rows.push({id:n.id,student_id:n.student_id,name:n.students&&n.students.name,title:n.students&&n.students.title,class:n.students&&n.students.class,roll:n.students&&n.students.roll,family_id:n.students&&n.students.family_id,kind:'note',amount:n.amount||0,paid_on:n.on_date,note:n.note,by_name:n.by_name,created_at:n.created_at,isNote:true}));rows.sort((a,b)=>a.paid_on<b.paid_on?1:a.paid_on>b.paid_on?-1:(a.created_at<b.created_at?1:-1))}catch(e){}
   draw();
  };
  $('hp').onchange=load;$('hd1').onchange=load;$('hd2').onchange=load;
  ['hk','hc','hg'].forEach(i=>$(i).onchange=draw);$('hq').oninput=draw;
- $('hl').onclick=e=>{const id=e.target.dataset.o;if(id){backTo=()=>feeHistoryView();window.pTabFor=id;window.pTab='fee';profile('student',id)}};
+ $('hl').onclick=async e=>{const dn=e.target.dataset.dn;if(dn){if(confirm('Is note ko hata dein?')){const {error}=await sb.from('fee_notes').delete().eq('id',dn);if(error)alert(error.message);else load()}return}const id=e.target.dataset.o;if(id){backTo=()=>feeHistoryView();window.pTabFor=id;window.pTab='fee';profile('student',id)}};
+ $('hnote').onclick=()=>{
+  const f=$('hnf');f.hidden=!f.hidden;if(f.hidden)return;
+  f.innerHTML=`<b>📝 Noted (offline record)</b><p class="mut" style="margin:4px 0"><small>Offline (register / cash) liya ya baat hui to yahan likh lein. Isse record bacha rehta hai.</small></p>${finderHtml('hnq')}<div id="hnsel" class="mut"></div><div class="f"><label>Amount ₹ (optional)<input id="hna" type="number" min="0"></label><label>Date<input id="hnd" type="date" value="${today()}"></label></div><label>Note<textarea id="hnn" rows="2" placeholder="jaise: register mein likha, parents ne offline diya"></textarea></label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="hnp" style="width:auto;margin:0"> Ye amount fee mein bhi jodein (Fee received)</label><button id="hns">Noted ✓</button> <span id="hnm" class="msg"></span>`;
+  let sel=null;
+  bindFinder('hnq',async id=>{const {data}=await sb.from('students').select('id,name,title,class,roll').eq('id',id).maybeSingle();sel=data;$('hnsel').innerHTML=data?`<b>${esc(data.name)}</b> · ${classLabel(data.class)}${data.roll!=null?' · '+rollTxt(data.roll):''}`:'';$('hnqr').innerHTML=''});
+  $('hns').onclick=async()=>{
+   const m=$('hnm');m.className='msg';
+   if(!sel){m.textContent='Pehle bachha chunein';return}
+   const amt=+$('hna').value||null,d=$('hnd').value||today(),note=$('hnn').value.trim();
+   if(!amt&&!note){m.textContent='Amount ya note likhein';return}
+   let r=await sb.from('fee_notes').insert({student_id:sel.id,on_date:d,amount:amt,note:note||null});
+   if(r.error){m.textContent=r.error.message;return}
+   if($('hnp').checked&&amt){r=await sb.from('ledger').insert({person_type:'student',person_id:sel.id,kind:'payment',amount:amt,paid_on:d,note:'Noted'+(note?': '+note:'')});if(r.error){m.textContent=r.error.message;return}}
+   f.hidden=true;load();
+  };
+ };
  $('hcsv').onclick=()=>{
   if(!last)return;const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
   const csv='\ufeff'+[['Date','Name','Class','Type','Amount','Note','Received by'],...last.map(x=>[x.date,x.who,String(x.cls).replace(/<[^>]*>/g,''),x.kind,x.amt,x.note,x.by])].map(a=>a.map(q).join(',')).join('\n');
@@ -1778,16 +1796,23 @@ async function mgmtList(type,pre){
  if(pp.error||bb.error){$('pmain').innerHTML='<p class="msg">'+esc((pp.error||bb.error).message)+'</p>';return}
  const B=Object.fromEntries((bb.data||[]).map(b=>[b.pid,b]));
  const rows=pp.data.map(p=>{const b=B[p.id]||{};return {p,due:(+b.charged||0)-(+b.paid||0)-(+b.discounted||0),monthly:+b.monthly||0,mode:b.mode}});
+ const famTot={},famMem={};
+ if(stu)rows.forEach(r=>{const f=r.p.family_id;if(f){famTot[f]=(famTot[f]||0)+r.due;(famMem[f]=famMem[f]||[]).push(r.p)}});
  const total=rows.reduce((s,r)=>s+Math.max(r.due,0),0),cnt=rows.filter(r=>r.due>0).length;
  $('pmain').innerHTML=`<div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px"><b>${stu?'Total baki fees':'Total baki salary'}: ${money(total)}</b><br><small class="mut">${cnt} ${stu?'students':'staff'} ka baki hai. Auto mode mein har mahine ki aakhri tarikh (${lastDayText()}) ko apne aap judta hai.</small></div><div class="f">${stu?`<label>Class<select id="mc"><option value="">Sab</option>${CONFIG.classes.map(c=>`<option>${c}</option>`).join('')}</select></label>`:''}<label>Search<input id="mq" placeholder="Naam"></label><label>Dikhayein<select id="mo"><option value="all">Sab</option><option value="due">Sirf jinka baki hai</option></select></label></div><div class="wrap" id="ml"></div>`;
  const draw=()=>{
   const c=stu?$('mc').value:'',q=$('mq').value.trim().toLowerCase(),o=$('mo').value;
   const list=rows.filter(r=>(!c||r.p.class===c)&&(!q||String(r.p.name).toLowerCase().includes(q))&&(o==='all'||r.due>0)).sort((a,b)=>b.due-a.due);
-  $('ml').innerHTML=`<table><tr><th>Name</th><th>Monthly</th><th>Mode</th><th>Baki</th><th></th></tr>${list.map(r=>`<tr><td>${esc(r.p.name)}<br><small class="mut">${stu?esc(r.p.class)+(r.p.roll?' · Roll '+esc(r.p.roll):''):esc(r.p.post||'')}</small></td><td>${r.monthly?money(r.monthly):'-'}</td><td>${r.mode?(r.mode==='auto'?'Auto':'Manual'):'Set nahi'}</td><td style="color:${r.due>0?'var(--red)':'var(--neon)'};font-weight:600">${money(r.due)}</td><td><button data-o="${r.p.id}">Open</button></td></tr>`).join('')}</table>`;
+  $('ml').innerHTML=list.length?list.map(r=>{
+   const p=r.p,fam=stu&&p.family_id,ft=fam?famTot[p.family_id]:null,mem=fam?famMem[p.family_id]:[];
+   const nums=stu?[['phone','Papa'],['mother_phone','Mummy'],['other_phone','Other']].filter(x=>p[x[0]]):(p.phone?[['phone','Call']]:[]);
+   const amt=fam?ft:r.due,names=fam?mem.map(m=>fullName(m)):[fullName(p)];
+   let wa='';if(stu&&amt>0){for(const [f] of nums){const w=waLink(p[f],remMsg(remSet().lang,amt,names));if(w){wa=w;break}}}
+   return `<div class="stf"><div style="display:flex;gap:10px;align-items:center">${stu?avatar(p.photo_url):''}<div style="flex:1;min-width:0"><b>${esc(p.name)}</b><br><small class="mut">${stu?classLabel(p.class)+(p.roll!=null?' · '+rollTxt(p.roll):''):esc(p.post||'')}</small>${stu&&(p.father_name||p.mother_name)?`<br><small class="mut">${p.father_name?'👨 '+esc(p.father_name):''}${p.father_name&&p.mother_name?' · ':''}${p.mother_name?'👩 '+esc(p.mother_name):''}</small>`:''}</div><div style="text-align:right"><b style="font-size:19px;color:${r.due>0?'var(--red)':'var(--ok)'}">${money(r.due)}</b><br><small class="mut">${r.monthly?`<span>${money(r.monthly)}</span> <span>/ month</span> · `:''}<span>${r.mode?(r.mode==='auto'?'Auto':'Manual'):'Set nahi'}</span></small></div></div>${fam?`<div class="famRow"><span>👨‍👩‍👧</span> <span>Family ka total baki: ${money(ft)}</span><br><small class="mut">${mem.map(m=>esc(m.name)).join(', ')}</small></div>`:''}<div style="margin-top:8px"><button data-o="${p.id}">Open</button>${wa?` <a class="cbtn wa" data-lg="${p.id}" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''}${nums.map(([f,l])=>` <a class="cbtn" href="tel:${esc(p[f])}">📞 ${l}</a>`).join('')}</div></div>`}).join(''):'<p class="mut">Koi nahi.</p>';
  };
  if(pre&&stu&&$('mc'))$('mc').value=pre;
  $('pmain').querySelectorAll('select,input').forEach(x=>x.oninput=draw);draw();
- $('ml').onclick=e=>{const id=e.target.dataset.o;if(!id)return;const nb=navBack,tt=$('ptitle').textContent,cur=stu?$('mc').value:'';backTo=()=>{setView(tt,nb);mgmtList(type,cur)};profile(type,id)};
+ $('ml').onclick=e=>{const lg=e.target.closest('a[data-lg]');if(lg){const pid=lg.dataset.lg,pr=rows.find(x=>x.p.id===pid);if(pr){const ids=pr.p.family_id?(famMem[pr.p.family_id]||[]).map(m=>m.id):[pid];sb.from('fee_reminders').insert(ids.map(i=>({student_id:i,by_name:ME.name||ME.email,phone:'wa'})))}return}const id=e.target.dataset.o;if(!id)return;const nb=navBack,tt=$('ptitle').textContent,cur=stu?$('mc').value:'';backTo=()=>{setView(tt,nb);mgmtList(type,cur)};profile(type,id)};
 }
 
 async function profile(type,id){
