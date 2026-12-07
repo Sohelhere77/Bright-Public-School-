@@ -411,6 +411,8 @@ window.I18N={
 "jaise: register mein likha, parents ne offline diya":["जैसे: रजिस्टर में लिखा, अभिभावक ने ऑफ़लाइन दिया","e.g. written in the register, parents paid offline"],
 "Pehle bachha chunein":["पहले बच्चा चुनें","Choose a child first"],"Amount ya note likhein":["राशि या नोट लिखें","Enter an amount or a note"],
 "Is note ko hata dein?":["इस नोट को हटा दें?","Delete this note?"],"/ month":["/ माह","/ month"],
+/* v15 */
+"✓ Noted":["✓ नोट किया","✓ Noted"],"Noted":["नोट किया","Noted"],"Noted nahi kiya":["नोट नहीं किया","Not noted"],"Noted kiya":["नोट किया हुआ","Noted"],"Noted baki":["नोट करना बाकी","Still to note"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
