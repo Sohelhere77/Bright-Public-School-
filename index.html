@@ -1694,7 +1694,37 @@ function setView(title,back){
  $('pwho').textContent=(ME.name||ME.email)+' · '+(ME.post||ME.access)+(ME.access==='developer'?' (Developer)':ME.access==='owner'?' (Owner)':'');
 }
 $('pback').onclick=()=>{if(navBack)navBack()};
-const hubGo=(k,bk)=>{if(k==='add')addStudentView();else if(k==='all')allStudents();else openTab(k,bk)};
+const hubGo=(k,bk)=>{if(k==='add')addStudentView();else if(k==='all')allStudents();else if(k==='left')leftView();else openTab(k,bk)};
+
+/* ---------- Left / Passed out folder ---------- */
+function exitForm(p,done){
+ const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML=`<div class="stf" style="background:var(--surface);max-width:420px;width:100%"><b>🚪 ${esc(p.name)} — ${classLabel(p.class)}</b><div class="f" style="margin-top:8px"><label>Kya hua<select id="xt"><option value="left">School chhod diya (Left)</option><option value="passed_out">Passed out (padhai poori)</option></select></label><label>Date<input id="xd" type="date" value="${today()}"></label><label>Karan (optional)<input id="xr" placeholder="jaise: dusre school mein gaya"></label></div><p class="mut"><small>Record rahega aur roll no khali ho jayega. Galti ho to Left folder se wapas le sakte hain.</small></p><button id="xs">Save</button> <button class="g" id="xc">Cancel</button> <span id="xm" class="msg"></span></div>`;
+ document.body.appendChild(ov);
+ $('xc').onclick=()=>ov.remove();
+ $('xs').onclick=async()=>{const {error}=await sb.rpc('student_exit',{sid:p.id,typ:$('xt').value,d:$('xd').value||today(),reason:$('xr').value.trim()});if(error){$('xm').textContent=error.message;return}ov.remove();done()};
+}
+async function leftView(){
+ setView('Left / Passed out',()=>openTab('students'));
+ const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';
+ let rows;try{rows=await fetchAll(()=>sb.from('students').select('*').eq('status','passed_out').order('left_on',{ascending:false,nullsFirst:false}))}catch(e){pm.innerHTML=`<p class="msg">${esc(e.message)}</p>`;return}
+ const F=window.lvS||(window.lvS={t:'',c:'',q:''});
+ pm.innerHTML=`<div class="f"><label>Type<select id="lt"><option value="">Sab</option><option value="left">School chhoda (Left)</option><option value="passed_out">Passed out</option></select></label><label>Class (jis se gaya)<select id="lc"><option value="">Sab</option>${CONFIG.classes.map(c=>`<option value="${c}">${classLabel(c)}</option>`).join('')}</select></label><label>Search<input id="lq" placeholder="Naam / father / adm no"></label></div><div id="lsum"></div><div id="ll"></div>`;
+ $('lt').value=F.t;$('lc').value=F.c;$('lq').value=F.q;
+ const draw=()=>{
+  F.t=$('lt').value;F.c=$('lc').value;F.q=$('lq').value;const q=F.q.trim().toLowerCase();
+  const list=rows.filter(s=>(!F.t||(s.exit_type||'left')===F.t)&&(!F.c||(s.left_class||s.class)===F.c)&&(!q||[s.name,s.father_name,s.admission_no].some(x=>String(x||'').toLowerCase().includes(q))));
+  const nl=list.filter(s=>(s.exit_type||'left')==='left').length;
+  $('lsum').innerHTML=`<div class="shg" style="margin:6px 0 10px"><div class="chip P"><b>${list.length}</b><small>Kul</small></div><div class="chip L"><b>${nl}</b><small>School chhoda</small></div><div class="chip A"><b>${list.length-nl}</b><small>Passed out</small></div></div>`;
+  $('ll').innerHTML=list.length?list.map(s=>`<div class="stf"><div style="display:flex;gap:10px;align-items:center">${avatar(s.photo_url)}<div style="flex:1;min-width:0"><b>${esc(s.name)}</b>${s.father_name?`<br><small class="mut">👨 ${esc(s.father_name)}</small>`:''}<br><small class="mut"><span>Class</span>: ${classLabel(s.left_class||s.class)}${s.roll!=null?' · '+rollTxt(s.roll):''}</small></div><div style="text-align:right"><b>${(s.exit_type||'left')==='left'?'🚪 Left':'🎓 Passed out'}</b><br><small class="mut">${s.left_on?fmt(s.left_on):'Date nahi likhi'}</small></div></div>${s.left_reason?`<p class="mut" style="margin:6px 0 0"><small>${esc(s.left_reason)}</small></p>`:''}<div style="margin-top:8px"><button data-o="${s.id}">Open profile</button>${canEd('students')?` <button class="g" data-rj="${s.id}">↩ Wapas school mein</button>`:''}</div></div>`).join(''):'<p class="mut">Koi bachha nahi.</p>';
+ };
+ draw();['lt','lc'].forEach(i=>$(i).onchange=draw);$('lq').oninput=draw;
+ $('ll').onclick=async e=>{
+  const o=e.target.dataset.o,rj=e.target.dataset.rj;
+  if(o)openStudent(o,'details',()=>leftView());
+  else if(rj&&confirm('Is bachhe ko wapas school (active) mein laayein?')){const {error}=await sb.rpc('student_rejoin',{sid:rj});if(error)alert(error.message);else leftView()}
+ };
+}
 
 async function studentsHub(){
  const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';
@@ -1703,7 +1733,8 @@ async function studentsHub(){
  const T2=Object.fromEntries((tr.data||[]).map(r=>[r.sid,r]));
  const cnt={},weak={};
  (sr.data||[]).filter(s=>s.status!=='passed_out').forEach(s=>{cnt[s.class]=(cnt[s.class]||0)+1;if((T2[s.id]||{}).last_level==='weak')weak[s.class]=(weak[s.class]||0)+1});
- const top=[['all','👥','All students'],['missing','⚠️','Missing info'],canEd('students')?['add','➕','Add student']:null].filter(Boolean);
+ const nLeft=(sr.data||[]).filter(s=>s.status==='passed_out').length;
+ const top=[['left','🚪','Left / Passed out ('+nLeft+')'],['all','👥','All students'],['missing','⚠️','Missing info'],canEd('students')?['add','➕','Add student']:null].filter(Boolean);
  pm.innerHTML=`${finderHtml('sq')}<div class="shg" id="hub">${top.map(([k,ic,l])=>`<button data-hk="${k}"><span>${ic}</span>${l}</button>`).join('')}</div><h3>📁 Classes</h3><div class="shg" id="cls">${CONFIG.classes.map(c=>`<button data-c="${c}"><span>📁</span><span>${classLabel(c)}<br><small class="mut">${cnt[c]||0} students${weak[c]?' · ⚠ '+weak[c]+' weak':''}</small></span></button>`).join('')}</div><p class="mut"><small>Class kholkar students, study tracker, attendance aur fees dekhein.</small></p>`;
  $('hub').onclick=e=>{const b=e.target.closest('button');if(b)hubGo(b.dataset.hk,()=>openTab('students'))};
  $('cls').onclick=e=>{const b=e.target.closest('button');if(b)classPage(b.dataset.c)};
@@ -1940,11 +1971,13 @@ async function profile(type,id){
   PH.forEach(([k,l])=>{if(normPh(p[k]))mi.push(['wa:'+k,'💬','WhatsApp · '+l])});
   if(stu&&see)mi.push(['rem','🔔','Fee reminder'],['hist','🧾','Fee History']);
   if(see)mi.push(['slip','🧾',stu?(fam.length?'Family fee slip (PDF)':'Fee slip (PDF)'):'Salary slip (PDF)']);
-  if(stu&&EDS)mi.push(['left','🚪','School chhoda / Passed out']);
+  if(stu&&EDS&&p.status!=='passed_out')mi.push(['left','🚪','School chhoda / Passed out']);
+  if(stu&&EDS&&p.status==='passed_out')mi.push(['rejoin','↩','Wapas school mein (Re-join)']);
   if(EDS)mi.push(['del','🗑',stu?'Delete student':'Delete staff member']);
   const hdr=`<div class="phd"><div style="display:flex;align-items:center;gap:10px">${p.photo_url?`<img class="av" style="width:56px;height:56px;margin:0" src="${esc(p.photo_url)}" alt="">`:''}<div><b style="font-size:18px">${esc(p.name)}</b><br><small class="mut">${stu?classLabel(p.class)+(p.roll!=null?' · '+rollTxt(p.roll):'')+(p.admission_no?' · Adm '+esc(p.admission_no):''):esc(p.post||'')}</small></div></div><div class="pm"><button id="pdots" aria-label="Menu">⋮</button><div id="pmbox" hidden>${mi.map(([k,ic,l])=>`<button data-m="${k}" class="${k==='del'?'dng':''}"><span>${ic}</span>${l}</button>`).join('')}</div></div></div>`;
   const rollBox=stu&&EDS?`<div style="${card}"><div class="f"><label>Roll no<input id="rq" type="number" min="1" value="${p.roll==null?'':p.roll}"></label></div><button id="rqs">Save roll no</button> <span id="rqm" class="msg"></span><p class="mut"><small>Ek class mein ek roll no sirf ek hi bachhe ka ho sakta hai.</small></p></div>`:'';
-  h=hdr+rollBox+`<div class="ptabs" id="ptabs">${tabs.map(k=>`<button data-t="${k}" class="${k===cur?'on':''}">${TL[k]}</button>`).join('')}</div>`+tabs.map(k=>`<div class="ptab" data-t="${k}" ${k===cur?'':'hidden'}>${secs[k]}</div>`).join('');
+  const exBan=stu&&p.status==='passed_out'?`<div class="famRow" style="margin:8px 0"><b>${(p.exit_type||'left')==='left'?'🚪 School chhod diya':'🎓 Passed out'}</b> · ${p.left_on?fmt(p.left_on):'date nahi likhi'} · ${classLabel(p.left_class||p.class)}${p.left_reason?'<br><small class="mut">'+esc(p.left_reason)+'</small>':''}</div>`:'';
+  h=hdr+exBan+rollBox+`<div class="ptabs" id="ptabs">${tabs.map(k=>`<button data-t="${k}" class="${k===cur?'on':''}">${TL[k]}</button>`).join('')}</div>`+tabs.map(k=>`<div class="ptab" data-t="${k}" ${k===cur?'':'hidden'}>${secs[k]}</div>`).join('');
  }
  $('pmain').innerHTML=h;
  $('ptabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;window.pTab=b.dataset.t;$('pmain').querySelectorAll('.ptab').forEach(d=>d.hidden=d.dataset.t!==b.dataset.t);$('ptabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -1993,10 +2026,8 @@ async function profile(type,id){
     else if(k==='hist')feeHistoryView({q:p.name,back:()=>{window.pTab='fee';profile(type,id)}});
     else if(k==='rem'){const t=document.querySelector('#ptabs button[data-t="fee"]');if(t)t.click();const c=$('rmw');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})}
     else if(k==='slip'){if(fam.length)await famSlipAct('pdf',[p,...fam]);else await slipAct('pdf',type,p,pending,due)}
-    else if(k==='left'){
-     if(!confirm('Is bachhe ko "Passed out / school chhoda" mark karein? Record rahega, roll khali ho jayega.'))return;
-     const {error}=await sb.from('students').update({status:'passed_out'}).eq('id',id);if(error)alert(error.message);else bk();
-    }
+    else if(k==='left'){exitForm(p,()=>{window.pTab='details';bk()})}
+ else if(k==='rejoin'){if(!confirm('Is bachhe ko wapas school (active) mein laayein?'))return;const {error}=await sb.rpc('student_rejoin',{sid:id});if(error)alert(error.message);else{window.pTab='details';profile(type,id)}}
     else if(k==='del')await deleteRecord(stu?'student':'employee',p,bk);
    }catch(x){alert(x.message)}
   };
