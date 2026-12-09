@@ -1787,17 +1787,27 @@ async function mgmtList(type,pre){
  $('pmain').innerHTML=`<div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px"><b>${stu?'Total baki fees':'Total baki salary'}: ${money(total)}</b><br><small class="mut">${cnt} ${stu?'students':'staff'} ka baki hai. Auto mode mein har mahine ki aakhri tarikh (${lastDayText()}) ko apne aap judta hai.</small></div><div class="f">${stu?`<label>Class<select id="mc"><option value="">Sab</option>${CONFIG.classes.map(c=>`<option>${c}</option>`).join('')}</select></label>`:''}<label>Search<input id="mq" placeholder="Naam"></label><label>Dikhayein<select id="mo"><option value="all">Sab</option><option value="due">Sirf jinka baki hai</option></select></label></div><div class="wrap" id="ml"></div>`;
  const draw=()=>{
   const c=stu?$('mc').value:'',q=$('mq').value.trim().toLowerCase(),o=$('mo').value;
-  const list=rows.filter(r=>(!c||r.p.class===c)&&(!q||String(r.p.name).toLowerCase().includes(q))&&(o==='all'||r.due>0)).sort((a,b)=>b.due-a.due);
-  $('ml').innerHTML=list.length?list.map(r=>{
-   const p=r.p,fam=stu&&p.family_id,ft=fam?famTot[p.family_id]:null,mem=fam?famMem[p.family_id]:[];
-   const nums=stu?[['phone','Papa'],['mother_phone','Mummy'],['other_phone','Other']].filter(x=>p[x[0]]):(p.phone?[['phone','Call']]:[]);
-   const amt=fam?ft:r.due,names=fam?mem.map(m=>fullName(m)):[fullName(p)];
-   let wa='';if(stu&&amt>0){for(const [f] of nums){const w=waLink(p[f],remMsg(remSet().lang,amt,names));if(w){wa=w;break}}}
-   return `<div class="stf"><div style="display:flex;gap:10px;align-items:center">${stu?avatar(p.photo_url):''}<div style="flex:1;min-width:0"><b>${esc(p.name)}</b><br><small class="mut">${stu?classLabel(p.class)+(p.roll!=null?' · '+rollTxt(p.roll):''):esc(p.post||'')}</small>${stu&&(p.father_name||p.mother_name)?`<br><small class="mut">${p.father_name?'👨 '+esc(p.father_name):''}${p.father_name&&p.mother_name?' · ':''}${p.mother_name?'👩 '+esc(p.mother_name):''}</small>`:''}</div><div style="text-align:right"><b style="font-size:19px;color:${r.due>0?'var(--red)':'var(--ok)'}">${money(r.due)}</b><br><small class="mut">${r.monthly?`<span>${money(r.monthly)}</span> <span>/ month</span> · `:''}<span>${r.mode?(r.mode==='auto'?'Auto':'Manual'):'Set nahi'}</span></small></div></div>${fam?`<div class="famRow"><span>👨‍👩‍👧</span> <span>Family ka total baki: ${money(ft)}</span><br><small class="mut">${mem.map(m=>esc(m.name)).join(', ')}</small></div>`:''}<div style="margin-top:8px"><button data-o="${p.id}">Open</button>${wa?` <a class="cbtn wa" data-lg="${p.id}" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''}${nums.map(([f,l])=>` <a class="cbtn" href="tel:${esc(p[f])}">📞 ${l}</a>`).join('')}</div></div>`}).join(''):'<p class="mut">Koi nahi.</p>';
+  const mk=r=>(!c||r.p.class===c)&&(!q||String(r.p.name).toLowerCase().includes(q)||String(r.p.father_name||'').toLowerCase().includes(q));
+  const G=[],seen=new Set();
+  rows.forEach(r=>{
+   const f=stu&&r.p.family_id&&r.p.status!=='passed_out'?r.p.family_id:null;
+   if(f){if(seen.has(f))return;seen.add(f);const mem=rows.filter(x=>x.p.family_id===f&&x.p.status!=='passed_out');if(mem.length>1){G.push({rows:mem,due:mem.reduce((a,x)=>a+x.due,0),monthly:mem.reduce((a,x)=>a+x.monthly,0)});return}}
+   G.push({rows:[r],due:r.due,monthly:r.monthly});
+  });
+  const list=G.filter(g=>g.rows.some(mk)&&(o==='all'||g.due>0)).sort((a,b)=>b.due-a.due);
+  $('ml').innerHTML=list.length?list.map(g=>{
+   const r0=g.rows[0],p=r0.p,multi=g.rows.length>1,nums=[],seenN=new Set();
+   g.rows.forEach(x=>(stu?[['phone','Papa'],['mother_phone','Mummy'],['other_phone','Other']]:[['phone','Call']]).forEach(([f,l])=>{const n=x.p[f];if(n&&!seenN.has(normPh(n)||n)){seenN.add(normPh(n)||n);nums.push([n,l])}}));
+   const names=g.rows.map(x=>fullName(x.p));
+   let wa='';if(stu&&g.due>0){for(const [n] of nums){const w=waLink(n,remMsg(remSet().lang,g.due,names));if(w){wa=w;break}}}
+   const par=stu&&(p.father_name||p.mother_name)?`<br><small class="mut">${p.father_name?'👨 '+esc(p.father_name):''}${p.father_name&&p.mother_name?' · ':''}${p.mother_name?'👩 '+esc(p.mother_name):''}</small>`:'';
+   const dueC=`<b style="font-size:19px;color:${g.due>0?'var(--red)':'var(--ok)'}">${money(g.due)}</b>`;
+   const head=multi?`<div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><span>👨‍👩‍👧</span> <b>${g.rows.map(x=>esc(x.p.name)).join(' + ')}</b>${par}<br><small class="mut">${g.rows.map(x=>classLabel(x.p.class)+(x.p.roll!=null?' · '+rollTxt(x.p.roll):'')).join(' | ')}</small></div><div style="text-align:right">${dueC}<br><small class="mut"><span>Family</span></small></div></div><div class="famRow">${g.rows.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${avatar(x.p.photo_url)}${esc(x.p.name)}</span><span><span>${x.monthly?money(x.monthly):'-'}</span> <span>/ month</span></span></div>`).join('')}<div style="display:flex;justify-content:space-between;gap:8px;font-weight:700;margin-top:4px"><span>Total</span><span><span>${money(g.monthly)}</span> <span>/ month</span></span></div></div>`:`<div style="display:flex;gap:10px;align-items:center">${stu?avatar(p.photo_url):''}<div style="flex:1;min-width:0"><b>${esc(p.name)}</b><br><small class="mut">${stu?classLabel(p.class)+(p.roll!=null?' · '+rollTxt(p.roll):''):esc(p.post||'')}</small>${par}</div><div style="text-align:right">${dueC}<br><small class="mut">${r0.monthly?`<span>${money(r0.monthly)}</span> <span>/ month</span> · `:''}<span>${r0.mode?(r0.mode==='auto'?'Auto':'Manual'):'Set nahi'}</span></small></div></div>`;
+   return `<div class="stf">${head}<div style="margin-top:8px"><button data-o="${p.id}">Open</button>${wa?` <a class="cbtn wa" data-lg="${g.rows.map(x=>x.p.id).join(',')}" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''}${nums.map(([n,l])=>` <a class="cbtn" href="tel:${esc(n)}">📞 ${l}</a>`).join('')}</div></div>`}).join(''):'<p class="mut">Koi nahi.</p>';
  };
  if(pre&&stu&&$('mc'))$('mc').value=pre;
  $('pmain').querySelectorAll('select,input').forEach(x=>x.oninput=draw);draw();
- $('ml').onclick=e=>{const lg=e.target.closest('a[data-lg]');if(lg){const pid=lg.dataset.lg,pr=rows.find(x=>x.p.id===pid);if(pr){const ids=pr.p.family_id?(famMem[pr.p.family_id]||[]).map(m=>m.id):[pid];sb.from('fee_reminders').insert(ids.map(i=>({student_id:i,by_name:ME.name||ME.email,phone:'wa'})))}return}const id=e.target.dataset.o;if(!id)return;const nb=navBack,tt=$('ptitle').textContent,cur=stu?$('mc').value:'';backTo=()=>{setView(tt,nb);mgmtList(type,cur)};profile(type,id)};
+ $('ml').onclick=e=>{const lg=e.target.closest('a[data-lg]');if(lg){sb.from('fee_reminders').insert(lg.dataset.lg.split(',').map(i=>({student_id:i,by_name:ME.name||ME.email,phone:'wa'})));return}const id=e.target.dataset.o;if(!id)return;if(stu){window.pTabFor=id;window.pTab='fee'}const nb=navBack,tt=$('ptitle').textContent,cur=stu?$('mc').value:'';backTo=()=>{setView(tt,nb);mgmtList(type,cur)};profile(type,id)};
 }
 
 async function profile(type,id){
@@ -1833,6 +1843,9 @@ async function profile(type,id){
   if(conds.length){const sr2=await sb.from('students').select('id,name,class,roll,father_name,phone,photo_url,family_id').neq('id',id).neq('status','passed_out').or(conds.join(',')).limit(12);sug=(sr2.data||[]).filter(x=>!(p.family_id&&x.family_id===p.family_id))}
   if(fam.length){const bl=await sb.rpc('balances',{t:'student'});(bl.data||[]).forEach(b=>{famDue[b.pid]=(+b.charged||0)-(+b.paid||0)-(+b.discounted||0);famBal[b.pid]=b})}
  }
+ let famLed=[];
+ if(stu&&see&&fam.length){const ids=[p.id,...fam.map(f=>f.id)];famLed=await fetchAll(()=>sb.from('ledger').select('*').eq('person_type','student').in('person_id',ids).order('month',{ascending:true,nullsFirst:true}).order('created_at'))}
+ const FAMM=stu&&see&&fam.length>0;
  const sum=k=>led.filter(x=>x.kind===k).reduce((s,x)=>s+ +x.amount,0);
  const due=sum('charge')-sum('payment')-sum('discount');
  let pool=sum('payment')+sum('discount');const pending=[];
@@ -1874,23 +1887,40 @@ async function profile(type,id){
   if(window.lastRcpt&&window.lastRcpt.id===id){const r=window.lastRcpt;h+=`<div class="dayb ok"><span class="dbi">✅</span><div><b>${esc(r.title)}</b><br>${nums.length?`<button id="rcw">💬 WhatsApp</button> <button class="g" id="rcs">✉️ SMS</button> `:''}<button class="g" id="rcx">✕</button></div></div>`}
   h+=`<div style="${card}"><b>🔔 Fee reminder</b>${nums.length?`<div class="f" style="margin-top:8px"><label>Number<select id="rmn">${nums.map((x,j)=>`<option value="${j}">${x.l}: ${esc(x.raw)}</option>`).join('')}</select></label><label>Message ki bhasha<select id="rml"><option value="en">English</option><option value="hi">Hindi</option><option value="hn">Hinglish</option></select></label></div><p style="margin:4px 0"><button id="rmw">💬 WhatsApp bhejein</button> <button class="g" id="rms">✉️ SMS bhejein</button> <button class="g" id="rmc">📋 Copy</button></p>`:'<p class="mut">Phone number nahi hai.</p>'}<p class="mut" style="margin:6px 0 0"><small>${fam.length?'Family ka total baki: '+money(amtF):'Baki: '+money(due)}</small></p></div>`;
  }
- if(stu&&see&&fam.length){const ftot=due+fam.reduce((a,f)=>a+(famDue[f.id]||0),0);h+=`<div class="fcTot ${ftot>0?'bad':'ok'}" style="margin-bottom:12px"><small>👨‍👩‍👧 Family ka total baki (${fam.length+1} bachhe)</small><b>${money(ftot)}</b></div>`}
+ if(false){const ftot=due+fam.reduce((a,f)=>a+(famDue[f.id]||0),0);h+=`<div class="fcTot ${ftot>0?'bad':'ok'}" style="margin-bottom:12px"><small>👨‍👩‍👧 Family ka total baki (${fam.length+1} bachhe)</small><b>${money(ftot)}</b></div>`}
  if(see){
+  if(FAMM){
+   const kidsF=[p,...fam],nmF=Object.fromEntries(kidsF.map(k=>[k.id,k.name])),totF=due+fam.reduce((a,f)=>a+(famDue[f.id]||0),0),moF=k=>+((famBal[k.id]||{}).monthly)||0,totMo=kidsF.reduce((a,k)=>a+moF(k),0),canF=ed||isAdm();
+   const itemsF=[],usedF=new Set(),stripF=t=>String(t||'').replace(/^Family (payment|discount):?\s*/,'');
+   famLed.forEach((r,i)=>{
+    if(usedF.has(i))return;
+    if(r.auto){const grp=[];famLed.forEach((x,j)=>{if(!usedF.has(j)&&x.auto&&x.month===r.month){usedF.add(j);grp.push(x)}});itemsF.push({date:r.month,kind:'charge',amt:grp.reduce((a,x)=>a+ +x.amount,0),note:mlabel(r.month)+' · '+grp.map(x=>(nmF[x.person_id]||'')+' '+money(x.amount)).join(' + '),ids:[],auto:1});return}
+    if(String(r.note||'').startsWith('Family payment')||String(r.note||'').startsWith('Family discount')){const grp=[];famLed.forEach((x,j)=>{if(!usedF.has(j)&&x.kind===r.kind&&x.created_at===r.created_at&&String(x.note||'')===String(r.note||'')){usedF.add(j);grp.push(x)}});itemsF.push({date:r.paid_on||r.created_at,kind:r.kind,amt:grp.reduce((a,x)=>a+ +x.amount,0),note:grp.map(x=>(nmF[x.person_id]||'')+' '+money(x.amount)).join(' + ')+(stripF(r.note)?' · '+stripF(r.note):''),ids:grp.map(x=>x.id)});return}
+    usedF.add(i);itemsF.push({date:r.paid_on||r.created_at,kind:r.kind,amt:+r.amount,note:(nmF[r.person_id]||'')+(r.note?' · '+r.note:''),ids:[r.id]});
+   });
+   itemsF.sort((a,b)=>String(a.date).slice(0,10)<String(b.date).slice(0,10)?1:-1);
+   const LBF={payment:'Fee received',charge:'Extra charge',discount:'Discount / waiver'};
+   h+=`<div class="fcTot ${totF>0?'bad':'ok'}"><small>👨‍👩‍👧 Family ka total baki (${kidsF.length} bachhe)</small><b>${money(totF)}</b></div><div style="${card}"><b>👨‍👩‍👧 Family Fee</b><p class="mut" style="margin:4px 0"><small>Is family ka sab fee ek hi jagah judta hai. Har bachhe ki monthly fee alag ho sakti hai.</small></p><div class="wrap"><table><tr><th>Name</th><th>Class</th><th>Monthly</th><th>Baki</th></tr>${kidsF.map(k=>`<tr><td>${esc(k.name)}</td><td>${classLabel(k.class)}</td><td>${moF(k)?money(moF(k)):'-'}</td><td>${money(k.id===p.id?due:(famDue[k.id]||0))}</td></tr>`).join('')}<tr><th>Total</th><th></th><th>${money(totMo)}</th><th>${money(totF)}</th></tr></table></div><p style="margin:10px 0 0"><button data-fs="png">Family slip (PNG)</button> <button data-fs="pdf">PDF</button> <button class="g" data-fs="share">Share</button></p></div>`;
+   if(canF)h+=`<div style="${card}"><b>💵 Family fee entry (sabka ek saath)</b><div class="f" style="margin-top:8px"><label>Type<select id="fek"><option value="payment">Fee received</option><option value="charge">Extra charge</option><option value="discount">Discount / waiver</option></select></label><label>Amount (₹)<input id="fea" type="number" min="1"></label><label>Date<input id="fed" type="date" value="${today()}"></label><label>Note<input id="fen"></label><label id="fetl" hidden>Kis bachhe par judega<select id="fet">${kidsF.map(k=>`<option value="${k.id}" ${k.id===p.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select></label></div><button id="feb">Family mein add karein</button> <span id="fem" class="msg"></span></div>`;
+   h+=`<h3>Hisaab (family ledger)</h3><div class="wrap" id="pfled"><table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th>${canF?'<th></th>':''}</tr>${itemsF.map(x=>`<tr><td>${x.auto?esc(x.note.split(' · ')[0]):fmt(String(x.date).slice(0,10))}</td><td>${LBF[x.kind]}</td><td>${x.kind==='charge'?'+ ':'− '}${money(x.amt)}</td><td>${esc(x.auto?x.note.split(' · ').slice(1).join(' · '):x.note)}${x.auto?' <small class="mut">(auto)</small>':''}</td>${canF?`<td>${x.ids.length?`<button class="r" data-fdel="${x.ids.join(',')}">Delete</button>`:''}</td>`:''}</tr>`).join('')}</table></div>`;
+  }
+  if(!FAMM){
   h+=`<div style="${card}"><small class="mut">${stu?'Baki fees':'Baki salary'}</small><div style="font:800 32px var(--f);color:${due>0?'var(--red)':'var(--neon)'}">${money(due)}</div><small class="mut">Total: ${money(sum('charge'))} · ${stu?'Mile':'Diye'}: ${money(sum('payment'))}${sum('discount')?' · '+(stu?'Discount':'Deduction')+': '+money(sum('discount')):''}</small>`;
   if(pending.length)h+=`<p style="margin:10px 0 0"><b>Pending:</b></p><table>${pending.map(r=>`<tr><td>${esc(r.label)}</td><td>${money(r.amt)}</td></tr>`).join('')}</table>`;
   h+=`<p style="margin:12px 0 0"><button data-sl="png">${stu?'Fee slip (PNG)':'Salary slip (PNG)'}</button> <button data-sl="pdf">PDF</button> <button class="g" data-sl="share">Share</button></p></div>`;
+  }
   h+=`<div style="${card}"><b>${stu?'Fee':'Salary'} setting</b><div class="f"><label>Mode<select id="acm" ${ed?'':'disabled'}><option value="auto" ${mode==='auto'?'selected':''}>Auto (mahine ki aakhri tarikh ko apne aap)</option><option value="manual" ${mode==='manual'?'selected':''}>Manual (khud entry karein)</option></select></label>${stu?`<label>Fee type<select id="acty" ${ed?'':'disabled'}><option value="class" ${ov==null?'selected':''}>Class default (${money(cdef)})</option><option value="custom" ${ov!=null?'selected':''}>Custom (is bachhe ki alag fee)</option></select></label><label>Custom monthly fee (₹)<input id="aca" type="number" min="0" value="${ov!=null?ov:(cdef||'')}" ${ed?'':'disabled'}></label>`:`<label>Monthly salary (₹)<input id="aca" type="number" min="0" value="${amt}" ${ed?'':'disabled'}></label>`}<label>Shuru ka mahina<input id="acv" type="month" value="${smv}" ${ed?'':'disabled'}></label></div>`;
   if(ed)h+=`<button id="acs">Save setting</button><p class="mut"><small>Auto mode mein shuru ke mahine se har mahine ki aakhri tarikh ko ₹ judta hai. Purana mahina chunenge to wo bhi judega. Agla auto charge: ${lastDayText()}.</small></p>`;
   h+=`</div>`;
-  if(ed)h+=`<div style="${card}"><b>Nayi entry</b><div class="f"><label>Type<select id="lk"><option value="payment">${LB.payment}</option><option value="charge">${LB.charge}</option><option value="discount">${LB.discount}</option></select></label><label>Amount (₹)<input id="la" type="number" min="1"></label><label>Date<input id="ld" type="date" value="${today()}"></label><label>Note<input id="ln"></label></div><button id="lad">Add entry</button></div>`;
-  h+=`<h3>Hisaab (ledger)</h3><div class="wrap" id="pled"><table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th>${ed?'<th></th>':''}</tr>${[...led].reverse().map(r=>`<tr><td>${r.auto?mlabel(r.month):fmt(r.paid_on||r.created_at)}</td><td>${LB[r.kind]}</td><td>${r.kind==='payment'?'−':(r.kind==='discount'?'−':'+')} ${money(r.amount)}</td><td>${esc(r.note||'')}${r.auto?' <small class="mut">(auto)</small>':''}</td>${ed?`<td>${r.auto?'':`<button class="r" data-del="${r.id}">Delete</button>`}</td>`:''}</tr>`).join('')}</table></div>`;
+  if(ed&&!FAMM)h+=`<div style="${card}"><b>Nayi entry</b><div class="f"><label>Type<select id="lk"><option value="payment">${LB.payment}</option><option value="charge">${LB.charge}</option><option value="discount">${LB.discount}</option></select></label><label>Amount (₹)<input id="la" type="number" min="1"></label><label>Date<input id="ld" type="date" value="${today()}"></label><label>Note<input id="ln"></label></div><button id="lad">Add entry</button></div>`;
+  if(!FAMM)h+=`<h3>Hisaab (ledger)</h3><div class="wrap" id="pled"><table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th>${ed?'<th></th>':''}</tr>${[...led].reverse().map(r=>`<tr><td>${r.auto?mlabel(r.month):fmt(r.paid_on||r.created_at)}</td><td>${LB[r.kind]}</td><td>${r.kind==='payment'?'−':(r.kind==='discount'?'−':'+')} ${money(r.amount)}</td><td>${esc(r.note||'')}${r.auto?' <small class="mut">(auto)</small>':''}</td>${ed?`<td>${r.auto?'':`<button class="r" data-del="${r.id}">Delete</button>`}</td>`:''}</tr>`).join('')}</table></div>`;
  }
 
  h+='\u0001fam\u0001';
  if(stu&&see){
   const members=[{s:p,due,self:true},...fam.map(f=>({s:f,due:famDue[f.id]||0}))];
   const tot=members.reduce((a,m)=>a+m.due,0),canLink=ed||isAdm();
-  h+=`<div style="${card}"><b>👨‍👩‍👧 Family (bhai-behan)</b><p class="mut" style="margin:6px 0">Har bachhe ka fee alag judta hai. Yahan sabka ek saath dikhta hai, aur ek hi reminder slip ban sakti hai.</p>${fam.length?`<div class="wrap"><table><tr><th>Name</th><th>Class</th><th>Roll</th><th>Baki</th><th></th></tr>${members.map(m=>`<tr><td>${avatar(m.s.photo_url)}${esc(m.s.name)}</td><td>${classLabel(m.s.class)}</td><td>${esc(m.s.roll)}</td><td style="color:${m.due>0?'var(--red)':'var(--ok)'}">${money(m.due)}</td><td>${m.self?'':`<button data-fo="${m.s.id}">Open</button> `}${canLink?`<button class="r" data-fu="${m.s.id}">Alag karein</button>`:''}</td></tr>`).join('')}</table></div><p style="margin:10px 0"><b>Family ka total baki: ${money(tot)}</b></p>${canLink?`<div class="stf" style="margin:10px 0"><b>💵 Family payment (ek saath)</b><p class="mut" style="margin:4px 0"><small>Parents ne dono ka paisa ek saath diya? Yahan likhein, system purane baki mein apne aap baant dega.</small></p><div class="f"><label>Amount (₹)<input id="fpa" type="number" min="1"></label><label>Date<input id="fpd" type="date" value="${today()}"></label><label>Note<input id="fpn" placeholder="jaise: 300 mile, 50 baki"></label></div><button id="fpb">Family payment jodein</button> <span id="fpm" class="msg"></span></div>`:''}<p><button data-fs="png">Family slip (PNG)</button> <button data-fs="pdf">PDF</button> <button class="g" data-fs="share">Share</button></p>`:'<p class="mut">Abhi koi bhai-behan jude nahi hain.</p>'}</div>`;
+  h+=`<div style="${card}"><b>👨‍👩‍👧 Family (bhai-behan)</b><p class="mut" style="margin:6px 0">Har bachhe ka fee alag judta hai. Yahan sabka ek saath dikhta hai, aur ek hi reminder slip ban sakti hai.</p>${fam.length?`<div class="wrap"><table><tr><th>Name</th><th>Class</th><th>Roll</th><th>Baki</th><th></th></tr>${members.map(m=>`<tr><td>${avatar(m.s.photo_url)}${esc(m.s.name)}</td><td>${classLabel(m.s.class)}</td><td>${esc(m.s.roll)}</td><td style="color:${m.due>0?'var(--red)':'var(--ok)'}">${money(m.due)}</td><td>${m.self?'':`<button data-fo="${m.s.id}">Open</button> `}${canLink?`<button class="r" data-fu="${m.s.id}">Alag karein</button>`:''}</td></tr>`).join('')}</table></div><p style="margin:10px 0"><b>Family ka total baki: ${money(tot)}</b></p><p><button data-fs="png">Family slip (PNG)</button> <button data-fs="pdf">PDF</button> <button class="g" data-fs="share">Share</button></p>`:'<p class="mut">Abhi koi bhai-behan jude nahi hain.</p>'}</div>`;
   if(canLink){
    if(sug.length)h+=`<div style="${card}"><b>Shayad bhai-behan (same phone / father ka naam)</b><div class="wrap"><table>${sug.map(x=>`<tr><td>${avatar(x.photo_url)}${esc(x.name)}<br><small class="mut">${classLabel(x.class)}${x.roll!=null?' · '+rollTxt(x.roll):''}</small></td><td><button data-fl="${x.id}">Connect</button></td></tr>`).join('')}</table></div></div>`;
    h+=`<div style="${card}">${finderHtml('fq')}</div>`;
@@ -1909,7 +1939,7 @@ async function profile(type,id){
   PH.forEach(([k,l])=>mi.push(['call:'+k,'📞','Call · '+l]));
   PH.forEach(([k,l])=>{if(normPh(p[k]))mi.push(['wa:'+k,'💬','WhatsApp · '+l])});
   if(stu&&see)mi.push(['rem','🔔','Fee reminder'],['hist','🧾','Fee History']);
-  if(see)mi.push(['slip','🧾',stu?'Fee slip (PDF)':'Salary slip (PDF)']);
+  if(see)mi.push(['slip','🧾',stu?(fam.length?'Family fee slip (PDF)':'Fee slip (PDF)'):'Salary slip (PDF)']);
   if(stu&&EDS)mi.push(['left','🚪','School chhoda / Passed out']);
   if(EDS)mi.push(['del','🗑',stu?'Delete student':'Delete staff member']);
   const hdr=`<div class="phd"><div style="display:flex;align-items:center;gap:10px">${p.photo_url?`<img class="av" style="width:56px;height:56px;margin:0" src="${esc(p.photo_url)}" alt="">`:''}<div><b style="font-size:18px">${esc(p.name)}</b><br><small class="mut">${stu?classLabel(p.class)+(p.roll!=null?' · '+rollTxt(p.roll):'')+(p.admission_no?' · Adm '+esc(p.admission_no):''):esc(p.post||'')}</small></div></div><div class="pm"><button id="pdots" aria-label="Menu">⋮</button><div id="pmbox" hidden>${mi.map(([k,ic,l])=>`<button data-m="${k}" class="${k==='del'?'dng':''}"><span>${ic}</span>${l}</button>`).join('')}</div></div></div>`;
@@ -1962,7 +1992,7 @@ async function profile(type,id){
     }
     else if(k==='hist')feeHistoryView({q:p.name,back:()=>{window.pTab='fee';profile(type,id)}});
     else if(k==='rem'){const t=document.querySelector('#ptabs button[data-t="fee"]');if(t)t.click();const c=$('rmw');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})}
-    else if(k==='slip')await slipAct('pdf',type,p,pending,due);
+    else if(k==='slip'){if(fam.length)await famSlipAct('pdf',[p,...fam]);else await slipAct('pdf',type,p,pending,due)}
     else if(k==='left'){
      if(!confirm('Is bachhe ko "Passed out / school chhoda" mark karein? Record rahega, roll khali ho jayega.'))return;
      const {error}=await sb.from('students').update({status:'passed_out'}).eq('id',id);if(error)alert(error.message);else bk();
@@ -1994,6 +2024,20 @@ async function profile(type,id){
   document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>link(b.dataset.fl));
   if($('fq'))bindFinder('fq',link,'Connect');
   if($('fpb'))$('fpb').onclick=async()=>{const am=+$('fpa').value;if(!(am>0)){$('fpm').textContent='Amount daalein';return}const {data,error}=await sb.rpc('family_pay',{sid:id,amt:am,d:$('fpd').value||today(),note:$('fpn').value.trim()||null});if(error){$('fpm').textContent=error.message;return}alert((data||[]).map(x=>x.name+': '+money(x.amount)).join('\n'));window.lastRcpt={id,title:'Family payment: '+money(am)+' — parent ko batayein',msg:rcptMsg('payment',am,$('fpd').value||today(),[p,...fam].map(fullName),(due+fam.reduce((a,f)=>a+(famDue[f.id]||0),0))-am)};window.pTab='fee';profile(type,id)};
+  if(FAMM){
+   if($('fek'))$('fek').onchange=()=>{$('fetl').hidden=$('fek').value!=='charge'};
+   if($('feb'))$('feb').onclick=async()=>{
+    const k=$('fek').value,am=+$('fea').value,dd=$('fed').value||today();
+    if(!(am>0)){$('fem').textContent='Amount daalein';return}
+    const {data,error}=await sb.rpc('family_entry',{sid:id,k,amt:am,d:dd,note:$('fen').value.trim()||null,target:k==='charge'?$('fet').value:null});
+    if(error){$('fem').textContent=error.message;return}
+    const totNow=due+fam.reduce((a,f)=>a+(famDue[f.id]||0),0),after=k==='charge'?totNow+am:totNow-am;
+    alert((data||[]).map(x=>x.name+': '+money(x.amount)).join('\n'));
+    window.lastRcpt={id,title:({payment:'Fee jama hui',charge:'Fee judi',discount:'Discount mila'})[k]+': '+money(am)+' — parent ko batayein',msg:rcptMsg(k,am,dd,[p,...fam].map(fullName),after)};
+    window.pTab='fee';profile(type,id);
+   };
+   if($('pfled'))$('pfled').onclick=async e=>{const d=e.target.dataset.fdel;if(d&&confirm('Ye entry hata dein?')){for(const i of d.split(',')){const {error}=await sb.from('ledger').delete().eq('id',i);if(error){alert(error.message);return}}window.pTab='fee';profile(type,id)}};
+  }
   document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=async()=>{try{await famSlipAct(b.dataset.fs,[p,...fam])}catch(x){alert(x.message)}});
  }
  if(stu&&isAdm()){
@@ -2025,13 +2069,13 @@ async function profile(type,id){
    if(error){alert(error.message);return}
    await sb.rpc('run_accrual');profile(type,id);
   };
-  $('lad').onclick=async()=>{
+  if($('lad'))$('lad').onclick=async()=>{
    const amount=+$('la').value;if(!(amount>0)){alert('Amount daalein');return}
    const k=$('lk').value,d=$('ld').value||today();
    const {error}=await sb.from('ledger').insert({person_type:type,person_id:id,kind:k,amount,paid_on:d,month:k==='payment'?null:d.slice(0,7)+'-01',note:$('ln').value.trim()||null});
    if(error)alert(error.message);else{window.lastRcpt={id,title:({payment:'Fee jama hui',charge:'Fee judi',discount:'Discount mila'})[k]+': '+money(amount)+' — parent ko batayein',msg:rcptMsg(k,amount,d,[fullName(p)],due+(k==='charge'?amount:-amount))};profile(type,id)}
   };
-  $('pled').onclick=async e=>{const d=e.target.dataset.del;if(d&&confirm('Ye entry hata dein?')){const {error}=await sb.from('ledger').delete().eq('id',d);if(error)alert(error.message);else profile(type,id)}};
+  if($('pled'))$('pled').onclick=async e=>{const d=e.target.dataset.del;if(d&&confirm('Ye entry hata dein?')){const {error}=await sb.from('ledger').delete().eq('id',d);if(error)alert(error.message);else profile(type,id)}};
  }
 }
 

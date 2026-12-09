@@ -413,6 +413,12 @@ window.I18N={
 "Is note ko hata dein?":["इस नोट को हटा दें?","Delete this note?"],"/ month":["/ माह","/ month"],
 /* v15 */
 "✓ Noted":["✓ नोट किया","✓ Noted"],"Noted":["नोट किया","Noted"],"Noted nahi kiya":["नोट नहीं किया","Not noted"],"Noted kiya":["नोट किया हुआ","Noted"],"Noted baki":["नोट करना बाकी","Still to note"],
+/* v16: family-wise fee */
+"👨‍👩‍👧 Family Fee":["👨‍👩‍👧 परिवार की फीस","👨‍👩‍👧 Family Fee"],"Family":["परिवार","Family"],
+"Is family ka sab fee ek hi jagah judta hai. Har bachhe ki monthly fee alag ho sakti hai.":["इस परिवार की सारी फीस एक ही जगह जुड़ती है। हर बच्चे की मासिक फीस अलग हो सकती है।","All of this family's fee is added in one place. Each child's monthly fee can be different."],
+"💵 Family fee entry (sabka ek saath)":["💵 परिवार की फीस एंट्री (सबकी एक साथ)","💵 Family fee entry (everyone together)"],
+"Kis bachhe par judega":["किस बच्चे पर जुड़ेगा","Which child it applies to"],"Family mein add karein":["परिवार में जोड़ें","Add to family"],
+"Hisaab (family ledger)":["हिसाब (परिवार लेजर)","Family ledger"],"Family fee slip (PDF)":["परिवार फीस पर्ची (PDF)","Family fee slip (PDF)"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
