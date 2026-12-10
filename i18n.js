@@ -430,11 +430,14 @@ window.I18N={
 "Open profile":["प्रोफ़ाइल खोलें","Open profile"],"↩ Wapas school mein":["↩ वापस स्कूल में","↩ Back in school"],"Wapas school mein (Re-join)":["वापस स्कूल में (Re-join)","Back in school (Re-join)"],
 "Is bachhe ko wapas school (active) mein laayein?":["इस बच्चे को वापस स्कूल (सक्रिय) में लाएँ?","Bring this child back to school (active)?"],
 "🚪 School chhod diya":["🚪 स्कूल छोड़ दिया","🚪 Left the school"],"Koi bachha nahi.":["कोई बच्चा नहीं।","No children."],
+/* v18 */
+"Folder":["फ़ोल्डर","Folder"],"Chalu bachhe":["चालू बच्चे","Current students"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
 };
 window.I18N_RX=[
+ [/^Left \/ Passed out ka total baki: (.*)$/,m=>`छोड़ा / पास आउट का कुल बकाया: ${m[1]}`,m=>`Left / Passed out total pending: ${m[1]}`],
  [/^Left \/ Passed out \((\d+)\)$/,m=>`छोड़ा / पास आउट (${m[1]})`,m=>`Left / Passed out (${m[1]})`],
  [/^(Fee jama hui|Fee judi|Discount mila): (.*) — parent ko batayein$/,m=>`${({'Fee jama hui':'फीस जमा हुई','Fee judi':'फीस जुड़ी','Discount mila':'छूट मिली'})[m[1]]}: ${m[2]} — अभिभावक को बताएँ`,m=>`${({'Fee jama hui':'Fee received','Fee judi':'Fee added','Discount mila':'Discount given'})[m[1]]}: ${m[2]} — tell the parent`],
  [/^Family payment: (.*) — parent ko batayein$/,m=>`परिवार का भुगतान: ${m[1]} — अभिभावक को बताएँ`,m=>`Family payment: ${m[1]} — tell the parent`],

@@ -1059,7 +1059,7 @@ async function rollClash(cls,roll,exceptId){
  if(exceptId)q=q.neq('id',exceptId);
  const {data}=await q;window.clashId=data&&data[0]?data[0].id:null;return data&&data[0]?data[0].name:'';
 }
-const friendlyErr=e=>(e&&/students_admno_uq/.test(e.message||''))?'Ye Admission no pehle se kisi aur bachhe ka hai.':(e&&(e.code==='23505'||/students_class_roll_uq/.test(e.message||'')))?'Ye roll no is class mein pehle se kisi aur ka hai.':(e&&e.message)||String(e);
+const friendlyErr=e=>(e&&/students_admno_uq/.test(e.message||''))?'Ye Admission no pehle se kisi aur bachhe ka hai.':(e&&/students_class_roll_uq/.test(e.message||''))?'Ye roll no is class mein pehle se kisi aur ka hai.':(e&&e.code==='23505')?'Database mein koi aur rule ye roll no rok raha hai ('+(e.message||'')+'). v18.sql Run karein.':(e&&e.message)||String(e);
 async function reportView(){
  setView('Monthly report',()=>openTab('mgthub'));
  const pm=$('pmain'),P=window.rpS||(window.rpS={n:'cm'});
@@ -1814,15 +1814,18 @@ async function mgmtList(type,pre){
  const rows=pp.data.map(p=>{const b=B[p.id]||{};return {p,due:(+b.charged||0)-(+b.paid||0)-(+b.discounted||0),monthly:+b.monthly||0,mode:b.mode}});
  const famTot={},famMem={};
  if(stu)rows.forEach(r=>{const f=r.p.family_id;if(f){famTot[f]=(famTot[f]||0)+r.due;(famMem[f]=famMem[f]||[]).push(r.p)}});
- const total=rows.reduce((s,r)=>s+Math.max(r.due,0),0),cnt=rows.filter(r=>r.due>0).length;
- $('pmain').innerHTML=`<div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px"><b>${stu?'Total baki fees':'Total baki salary'}: ${money(total)}</b><br><small class="mut">${cnt} ${stu?'students':'staff'} ka baki hai. Auto mode mein har mahine ki aakhri tarikh (${lastDayText()}) ko apne aap judta hai.</small></div><div class="f">${stu?`<label>Class<select id="mc"><option value="">Sab</option>${CONFIG.classes.map(c=>`<option>${c}</option>`).join('')}</select></label>`:''}<label>Search<input id="mq" placeholder="Naam"></label><label>Dikhayein<select id="mo"><option value="all">Sab</option><option value="due">Sirf jinka baki hai</option></select></label></div><div class="wrap" id="ml"></div>`;
+ const actR=rows.filter(r=>!stu||r.p.status!=='passed_out'),lefR=rows.filter(r=>stu&&r.p.status==='passed_out'),total=actR.reduce((s,r)=>s+Math.max(r.due,0),0),cnt=actR.filter(r=>r.due>0).length,lefTot=lefR.reduce((s,r)=>s+Math.max(r.due,0),0);
+ $('pmain').innerHTML=`<div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px"><b>${stu?'Total baki fees':'Total baki salary'}: ${money(total)}</b><br><small class="mut">${cnt} ${stu?'students':'staff'} ka baki hai. Auto mode mein har mahine ki aakhri tarikh (${lastDayText()}) ko apne aap judta hai.</small></div><div class="f">${stu?`<label>Folder<select id="mf"><option value="act">Chalu bachhe</option><option value="left">🚪 Left / Passed out (${lefR.length})</option></select></label><label>Class<select id="mc"><option value="">Sab</option>${CONFIG.classes.map(c=>`<option>${c}</option>`).join('')}</select></label>`:''}<label>Search<input id="mq" placeholder="Naam"></label><label>Dikhayein<select id="mo"><option value="all">Sab</option><option value="due">Sirf jinka baki hai</option></select></label></div><div id="mls"></div><div class="wrap" id="ml"></div>`;
+ if(stu&&window.mfKeep){$('mf').value=window.mfKeep;window.mfKeep=null}
  const draw=()=>{
-  const c=stu?$('mc').value:'',q=$('mq').value.trim().toLowerCase(),o=$('mo').value;
+  const c=stu?$('mc').value:'',q=$('mq').value.trim().toLowerCase(),o=$('mo').value,lf=stu&&$('mf').value==='left';
+  $('mls').innerHTML=lf?`<p style="margin:4px 0 10px"><b>Left / Passed out ka total baki: ${money(lefTot)}</b></p>`:'';
+  const base=rows.filter(r=>!stu||(lf?r.p.status==='passed_out':r.p.status!=='passed_out'));
   const mk=r=>(!c||r.p.class===c)&&(!q||String(r.p.name).toLowerCase().includes(q)||String(r.p.father_name||'').toLowerCase().includes(q));
   const G=[],seen=new Set();
-  rows.forEach(r=>{
-   const f=stu&&r.p.family_id&&r.p.status!=='passed_out'?r.p.family_id:null;
-   if(f){if(seen.has(f))return;seen.add(f);const mem=rows.filter(x=>x.p.family_id===f&&x.p.status!=='passed_out');if(mem.length>1){G.push({rows:mem,due:mem.reduce((a,x)=>a+x.due,0),monthly:mem.reduce((a,x)=>a+x.monthly,0)});return}}
+  base.forEach(r=>{
+   const f=stu&&!lf&&r.p.family_id&&r.p.status!=='passed_out'?r.p.family_id:null;
+   if(f){if(seen.has(f))return;seen.add(f);const mem=base.filter(x=>x.p.family_id===f&&x.p.status!=='passed_out');if(mem.length>1){G.push({rows:mem,due:mem.reduce((a,x)=>a+x.due,0),monthly:mem.reduce((a,x)=>a+x.monthly,0)});return}}
    G.push({rows:[r],due:r.due,monthly:r.monthly});
   });
   const list=G.filter(g=>g.rows.some(mk)&&(o==='all'||g.due>0)).sort((a,b)=>b.due-a.due);
@@ -1834,11 +1837,12 @@ async function mgmtList(type,pre){
    const par=stu&&(p.father_name||p.mother_name)?`<br><small class="mut">${p.father_name?'👨 '+esc(p.father_name):''}${p.father_name&&p.mother_name?' · ':''}${p.mother_name?'👩 '+esc(p.mother_name):''}</small>`:'';
    const dueC=`<b style="font-size:19px;color:${g.due>0?'var(--red)':'var(--ok)'}">${money(g.due)}</b>`;
    const head=multi?`<div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><span>👨‍👩‍👧</span> <b>${g.rows.map(x=>esc(x.p.name)).join(' + ')}</b>${par}<br><small class="mut">${g.rows.map(x=>classLabel(x.p.class)+(x.p.roll!=null?' · '+rollTxt(x.p.roll):'')).join(' | ')}</small></div><div style="text-align:right">${dueC}<br><small class="mut"><span>Family</span></small></div></div><div class="famRow">${g.rows.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${avatar(x.p.photo_url)}${esc(x.p.name)}</span><span><span>${x.monthly?money(x.monthly):'-'}</span> <span>/ month</span></span></div>`).join('')}<div style="display:flex;justify-content:space-between;gap:8px;font-weight:700;margin-top:4px"><span>Total</span><span><span>${money(g.monthly)}</span> <span>/ month</span></span></div></div>`:`<div style="display:flex;gap:10px;align-items:center">${stu?avatar(p.photo_url):''}<div style="flex:1;min-width:0"><b>${esc(p.name)}</b><br><small class="mut">${stu?classLabel(p.class)+(p.roll!=null?' · '+rollTxt(p.roll):''):esc(p.post||'')}</small>${par}</div><div style="text-align:right">${dueC}<br><small class="mut">${r0.monthly?`<span>${money(r0.monthly)}</span> <span>/ month</span> · `:''}<span>${r0.mode?(r0.mode==='auto'?'Auto':'Manual'):'Set nahi'}</span></small></div></div>`;
-   return `<div class="stf">${head}<div style="margin-top:8px"><button data-o="${p.id}">Open</button>${wa?` <a class="cbtn wa" data-lg="${g.rows.map(x=>x.p.id).join(',')}" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''}${nums.map(([n,l])=>` <a class="cbtn" href="tel:${esc(n)}">📞 ${l}</a>`).join('')}</div></div>`}).join(''):'<p class="mut">Koi nahi.</p>';
+   const exl=lf&&p.status==='passed_out'?`<div class="famRow"><b>${(p.exit_type||'left')==='left'?'🚪 Left':'🎓 Passed out'}</b> · ${p.left_on?fmt(p.left_on):'Date nahi likhi'} · ${classLabel(p.left_class||p.class)}${p.left_reason?'<br><small class="mut">'+esc(p.left_reason)+'</small>':''}</div>`:'';
+   return `<div class="stf">${head}${exl}<div style="margin-top:8px"><button data-o="${p.id}">Open</button>${wa?` <a class="cbtn wa" data-lg="${g.rows.map(x=>x.p.id).join(',')}" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''}${nums.map(([n,l])=>` <a class="cbtn" href="tel:${esc(n)}">📞 ${l}</a>`).join('')}</div></div>`}).join(''):'<p class="mut">Koi nahi.</p>';
  };
  if(pre&&stu&&$('mc'))$('mc').value=pre;
  $('pmain').querySelectorAll('select,input').forEach(x=>x.oninput=draw);draw();
- $('ml').onclick=e=>{const lg=e.target.closest('a[data-lg]');if(lg){sb.from('fee_reminders').insert(lg.dataset.lg.split(',').map(i=>({student_id:i,by_name:ME.name||ME.email,phone:'wa'})));return}const id=e.target.dataset.o;if(!id)return;if(stu){window.pTabFor=id;window.pTab='fee'}const nb=navBack,tt=$('ptitle').textContent,cur=stu?$('mc').value:'';backTo=()=>{setView(tt,nb);mgmtList(type,cur)};profile(type,id)};
+ $('ml').onclick=e=>{const lg=e.target.closest('a[data-lg]');if(lg){sb.from('fee_reminders').insert(lg.dataset.lg.split(',').map(i=>({student_id:i,by_name:ME.name||ME.email,phone:'wa'})));return}const id=e.target.dataset.o;if(!id)return;if(stu){window.pTabFor=id;window.pTab='fee'}window.mfKeep=stu?$('mf').value:null;const nb=navBack,tt=$('ptitle').textContent,cur=stu?$('mc').value:'';backTo=()=>{setView(tt,nb);mgmtList(type,cur)};profile(type,id)};
 }
 
 async function profile(type,id){
