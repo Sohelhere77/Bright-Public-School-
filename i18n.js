@@ -440,6 +440,12 @@ window.I18N={
 "Month":["महीना","Month"],"Dekhein":["देखें","View"],"Mahine ka chart":["महीने का चार्ट","Month chart"],"Din ke hisaab se":["दिन के हिसाब से","Day by day"],
 "Avg present":["औसत उपस्थिति","Avg present"],"Absent / Leave":["अनुपस्थित / छुट्टी","Absent / Leave"],"Nahi bhari":["नहीं भरी","Not marked"],
 "Is mahine ki attendance nahi bhari gayi.":["इस महीने की उपस्थिति नहीं भरी गई।","No attendance was marked this month."],
+/* v20: modern attendance folders */
+"Attendance lagayein":["उपस्थिति लगाएँ","Mark attendance"],"Records":["रिकॉर्ड","Records"],"Folders":["फ़ोल्डर","Folders"],
+"Aaj ki attendance bharein":["आज की उपस्थिति भरें","Fill today's attendance"],"Mahine ka chart aur record":["महीने का चार्ट और रिकॉर्ड","Month chart and records"],
+"Class-wise attendance, absent aur history":["क्लास-वार उपस्थिति, अनुपस्थित और इतिहास","Class-wise attendance, absent list and history"],
+"Teachers ki attendance aur history":["शिक्षकों की उपस्थिति और इतिहास","Teachers' attendance and history"],
+"Absent bachhon ko call karein":["अनुपस्थित बच्चों को कॉल करें","Call absent students"],"Pichhla attendance":["पिछली उपस्थिति","Previous attendance"],"Not marked":["नहीं भरी","Not marked"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
