@@ -366,8 +366,8 @@ const TABS={
  site:{label:'Website edit',run:siteTab},
  staff:{label:'Staff / Login',run:staffTab},
  students:{label:'Students / छात्र',run:studentsHub},
- sa:{label:'Student attendance',run:()=>attendance('students','student_attendance','student_id',true)},
- ta:{label:'Teacher attendance',run:()=>attendance('teachers','teacher_attendance','teacher_id',false)},
+ sa:{label:'Student attendance',run:stuAttHub},
+ ta:{label:'Teacher attendance',run:tchAttHub},
  teachers:{label:'Teachers & Staff / कर्मचारी',run:()=>crud('teachers',EMP_F,['photo_url','name','post','subject','phone'],'created_at',false,!isAdm(),'employee')},
  notices:{label:'Notices / सूचना',run:()=>crud('notices',[['title','Title'],['body','Details (poori notice)','area'],['date','Date','date']],['date','title','body'],'date',true,!canEd('notices'),undefined,canEd('notices')?noticeGen:null)},
  staffhub:{label:'Staff / कर्मचारी',run:staffHub},
@@ -726,12 +726,83 @@ function subjectsView(cls){
   S['subjects_'+cls]=val;$('e').className='ok';$('e').textContent='Saved ✓';
  };
 }
-async function attHub(){
+/* ---------- Attendance: Students / Teachers folders + History ---------- */
+async function tchAttHub(){
+ setView('Teachers Attendance',()=>openTab('atthub'));
+ const pm=$('pmain');
+ const box='background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px';
+ pm.innerHTML=`<div class="attHero"><div><small>${dayName(today())}</small><b>Teachers Attendance</b></div><div id="ttoday" class="attsum"></div></div><div id="dayb0"></div><div style="${box}"><b>📅 Din ka record</b><div class="f" style="margin-top:8px"><label>Date<input id="td" type="date" value="${today()}"></label></div><div id="tbox" class="mut">Loading...</div></div><h3>📝 Attendance lagayein</h3><div class="shg"><button id="tm"><span>📝</span>Teachers Attendance lagayein</button></div><h3>📚 History / Records</h3><div class="shg"><button id="th"><span>📚</span>Teachers Attendance History</button></div>`;
+ const COL={P:'var(--ok)',A:'var(--red)',L:'var(--amber)'},TX={P:'Present',A:'Absent',L:'Leave'};
+ const load=async()=>{
+  const d=$('td').value||today();$('tbox').innerHTML='Loading...';
+  const [t,a]=await Promise.all([sb.from('teachers').select('id,name,post').order('name'),sb.from('teacher_attendance').select('teacher_id,status').eq('date',d)]);
+  if(t.error||a.error){$('tbox').innerHTML=`<span class="msg">${esc((t.error||a.error).message)}</span>`;return}
+  const cur={};(a.data||[]).forEach(r=>cur[r.teacher_id]=r.status);
+  const n={P:0,A:0,L:0};(t.data||[]).forEach(x=>{if(cur[x.id])n[cur[x.id]]++});
+  const miss=(t.data||[]).filter(x=>!cur[x.id]).length;
+  if(d===today())$('ttoday').innerHTML=`<div class="chip P"><b>${n.P}</b><small>Present</small></div><div class="chip A"><b>${n.A}</b><small>Absent</small></div><div class="chip L"><b>${n.L}</b><small>Leave</small></div>`;
+  $('tbox').innerHTML=(t.data||[]).length?`<div class="wrap"><table><tr><th>Name</th><th>Status</th></tr>${(t.data||[]).map(x=>`<tr><td>${esc(x.name)}${x.post?` <small class="mut">${esc(x.post)}</small>`:''}</td><td style="font-weight:700;color:${cur[x.id]?COL[cur[x.id]]:'var(--mut)'}">${cur[x.id]?TX[cur[x.id]]:'Nahi bhari'}</td></tr>`).join('')}</table></div>${miss?`<p class="mut"><small>${miss} ki attendance nahi bhari gayi</small></p>`:''}`:'<p class="mut">Koi nahi.</p>';
+ };
+ $('td').onchange=load;load();
+ dayInfo(today()).then(i=>{$('dayb0').innerHTML=dayBanner(i)});
+ $('tm').onclick=()=>{setView('Teachers attendance',()=>tchAttHub());attendance('teachers','teacher_attendance','teacher_id',false)};
+ $('th').onclick=()=>attHistory('teachers');
+}
+async function attHistory(kind){
+ const stu=kind==='students',list=stu?'students':'teachers',att=stu?'student_attendance':'teacher_attendance',idc=stu?'student_id':'teacher_id';
+ setView(stu?'Students Attendance History':'Teachers Attendance History',()=>stu?stuAttHub():tchAttHub());
+ const F=window.ahS||(window.ahS={c:CONFIG.classes[0],m:today().slice(0,7),v:'grid'});
+ const pm=$('pmain');
+ pm.innerHTML=`<div class="f">${stu?`<label>Class<select id="ahc">${CONFIG.classes.map(c=>`<option value="${c}">${classLabel(c)}</option>`).join('')}</select></label>`:''}<label>Month<input id="ahm" type="month" value="${F.m}"></label><label>Dekhein<select id="ahv"><option value="grid">Mahine ka chart</option><option value="days">Din ke hisaab se</option></select></label></div><p><button class="g" id="ahcsv" hidden>⬇ CSV</button></p><div id="ahs"></div><div class="wrap" id="ahl"></div>`;
+ if(stu)$('ahc').value=F.c;$('ahv').value=F.v;
+ const COL={P:'var(--ok)',A:'var(--red)',L:'var(--amber)'};
+ let csv=null;
+ const load=async()=>{
+  if(stu)F.c=$('ahc').value;F.m=$('ahm').value||today().slice(0,7);F.v=$('ahv').value;
+  const [y,mo]=F.m.split('-').map(Number),nd=new Date(y,mo,0).getDate(),d1=F.m+'-01',d2=F.m+'-'+String(nd).padStart(2,'0');
+  $('ahl').innerHTML='<p class="mut">Loading...</p>';csv=null;$('ahcsv').hidden=true;
+  let q=sb.from(list).select('*').order(stu?'roll':'name');if(stu)q=q.eq('class',F.c);
+  const pp=await q;if(pp.error){$('ahl').innerHTML=`<p class="msg">${esc(pp.error.message)}</p>`;return}
+  const ids=(pp.data||[]).map(x=>x.id);let recs=[];
+  if(ids.length){try{recs=await fetchAll(()=>sb.from(att).select('*').in(idc,ids).gte('date',d1).lte('date',d2))}catch(e){$('ahl').innerHTML=`<p class="msg">${esc(e.message)}</p>`;return}}
+  const sd=await sb.from('school_days').select('day,status').gte('day',d1).lte('day',d2);
+  const smap={};(sd.data||[]).forEach(r=>smap[r.day]=r.status);
+  const rec={};recs.forEach(r=>{(rec[r[idc]]=rec[r[idc]]||{})[r.date]=r.status});
+  const people=(pp.data||[]).filter(p=>!stu||p.status!=='passed_out'||rec[p.id]);
+  const days=[...Array(nd)].map((_,i)=>{const dd=F.m+'-'+String(i+1).padStart(2,'0');const st=smap[dd]||dayDef(dd);return {n:i+1,d:dd,off:st==='off'||st==='closed',half:st==='half'}});
+  const tot={P:0,A:0,L:0};recs.forEach(r=>tot[r.status]=(tot[r.status]||0)+1);
+  const all=tot.P+tot.A+tot.L;
+  $('ahs').innerHTML=`<div class="shg" style="margin:6px 0 10px"><div class="chip P"><b>${tot.P}</b><small>Present</small></div><div class="chip A"><b>${tot.A}</b><small>Absent</small></div><div class="chip L"><b>${tot.L}</b><small>Leave</small></div><div class="chip P"><b>${all?Math.round(tot.P*100/all):0}%</b><small>Avg present</small></div></div>`;
+  if(!people.length){$('ahl').innerHTML='<p class="mut">Koi nahi.</p>';return}
+  if(F.v==='grid'){
+   const st='padding:4px 6px;font-size:12px;text-align:center;';const fc='position:sticky;left:0;background:var(--surface);z-index:1;min-width:112px;text-align:left;';
+   const rows=people.map(p=>{const r=rec[p.id]||{},c={P:0,A:0,L:0};days.forEach(x=>{if(r[x.d])c[r[x.d]]++});const t=c.P+c.A+c.L;return {p,r,c,pc:t?Math.round(c.P*100/t):null}});
+   $('ahl').innerHTML=`<table style="border-collapse:collapse"><tr><th style="${st}${fc}">Name</th>${days.map(x=>`<th style="${st}${x.off?'background:var(--surface2);color:var(--mut)':''}">${x.n}</th>`).join('')}<th style="${st}">P</th><th style="${st}">A</th><th style="${st}">L</th><th style="${st}">%</th></tr>${rows.map(o=>`<tr><td style="${st}${fc}white-space:nowrap">${stu&&o.p.roll!=null?o.p.roll+'. ':''}${esc(o.p.name)}</td>${days.map(x=>{const s=o.r[x.d];return `<td style="${st}${x.off?'background:var(--surface2);':''}${s?`color:${COL[s]};font-weight:700`:'color:var(--mut)'}">${s||(x.off?'·':'')}</td>`}).join('')}<td style="${st}color:var(--ok);font-weight:700">${o.c.P}</td><td style="${st}color:var(--red);font-weight:700">${o.c.A}</td><td style="${st}color:var(--amber);font-weight:700">${o.c.L}</td><td style="${st}font-weight:700">${o.pc==null?'-':o.pc+'%'}</td></tr>`).join('')}</table>`;
+   csv=[[stu?'Roll':'', 'Name',...days.map(x=>x.n),'P','A','L','%'],...rows.map(o=>[stu&&o.p.roll!=null?o.p.roll:'',o.p.name,...days.map(x=>o.r[x.d]||''),o.c.P,o.c.A,o.c.L,o.pc==null?'':o.pc])];
+  }else{
+   const byDay={};recs.forEach(r=>{(byDay[r.date]=byDay[r.date]||[]).push(r)});
+   const nm=Object.fromEntries(people.map(p=>[p.id,p.name]));
+   const ds=Object.keys(byDay).sort().reverse();
+   $('ahl').innerHTML=ds.length?`<table><tr><th>Date</th><th>P</th><th>A</th><th>L</th><th>Nahi bhari</th><th>Absent / Leave</th></tr>${ds.map(d=>{const g=byDay[d],c={P:0,A:0,L:0};g.forEach(r=>c[r.status]++);const an=g.filter(r=>r.status==='A').map(r=>nm[r[idc]]).filter(Boolean),ln=g.filter(r=>r.status==='L').map(r=>nm[r[idc]]).filter(Boolean);return `<tr><td style="white-space:nowrap">${fmt(d)} <small class="mut">${dayName(d)}</small></td><td style="color:var(--ok);font-weight:700">${c.P}</td><td style="color:var(--red);font-weight:700">${c.A}</td><td style="color:var(--amber);font-weight:700">${c.L}</td><td>${Math.max(people.length-g.length,0)}</td><td><small>${an.length?'A: '+esc(an.join(', ')):''}${an.length&&ln.length?'<br>':''}${ln.length?'L: '+esc(ln.join(', ')):''}</small></td></tr>`}).join('')}</table>`:'<p class="mut">Is mahine ki attendance nahi bhari gayi.</p>';
+   csv=[['Date','Present','Absent','Leave','Absent names','Leave names'],...ds.map(d=>{const g=byDay[d],c={P:0,A:0,L:0};g.forEach(r=>c[r.status]++);return [d,c.P,c.A,c.L,g.filter(r=>r.status==='A').map(r=>nm[r[idc]]).join('; '),g.filter(r=>r.status==='L').map(r=>nm[r[idc]]).join('; ')]})];
+  }
+  $('ahcsv').hidden=!csv;
+ };
+ $('ahcsv').onclick=()=>{
+  if(!csv)return;const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));a.download=(stu?'students':'teachers')+'-attendance-'+F.m+'.csv';document.body.appendChild(a);a.click();a.remove();
+ };
+ pm.querySelectorAll('select,input').forEach(x=>x.onchange=load);
+ load();
+}
+
+async function stuAttHub(){
+ setView('Students Attendance',()=>openTab('atthub'));
  const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';
  const {data:ld}=await sb.from('student_attendance').select('date').lt('date',today()).order('date',{ascending:false}).limit(1);
  const d0=ld&&ld[0]?ld[0].date:today();
  const box='background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px';
- pm.innerHTML=`<div class="attHero"><div><small>${dayName(today())}</small><b>Attendance</b></div><div id="atoday" class="attsum"></div></div><div id="dayb0"></div><div style="${box}"><b>📅 Pichhla attendance</b><div class="f" style="margin-top:8px"><label>Date<input id="ad" type="date" value="${d0}"></label></div><div id="abox" class="mut">Loading...</div></div><h3>📁 Absent</h3><div class="shg" id="ab"><button><span>📞</span>Gair-hazir bachhe (Call karein)</button></div><h3>📁 Students</h3><div class="shg" id="ac">${CONFIG.classes.map(c=>`<button data-c="${c}"><span>📁</span><span>${classLabel(c)}</span></button>`).join('')}</div>${isAdm()?`<h3>📁 Staff</h3><div class="shg" id="at"><button><span>🧑‍🏫</span>Teacher attendance</button></div>`:''}`;
+ pm.innerHTML=`<div class="attHero"><div><small>${dayName(today())}</small><b>Students Attendance</b></div><div id="atoday" class="attsum"></div></div><div id="dayb0"></div><div style="${box}"><b>📅 Pichhla attendance</b><div class="f" style="margin-top:8px"><label>Date<input id="ad" type="date" value="${d0}"></label></div><div id="abox" class="mut">Loading...</div></div><h3>📁 Absent</h3><div class="shg" id="ab"><button><span>📞</span>Gair-hazir bachhe (Call karein)</button></div><h3>📁 Students</h3><div class="shg" id="ac">${CONFIG.classes.map(c=>`<button data-c="${c}"><span>📁</span><span>${classLabel(c)}</span></button>`).join('')}</div><h3>📚 History / Records</h3><div class="shg" id="ahb"><button><span>📚</span>Students Attendance History</button></div>`;
  const loadDay=async d=>{
   $('abox').innerHTML='Loading...';
   const [a,s,ab]=await Promise.all([sb.from('student_attendance').select('student_id,status').eq('date',d),sb.from('students').select('id,class').neq('status','passed_out'),sb.rpc('absent_streaks',{d})]);
@@ -746,9 +817,17 @@ async function attHub(){
  $('ad').onchange=()=>loadDay($('ad').value);loadDay(d0);
  dayInfo(today()).then(i=>{$('dayb0').innerHTML=dayBanner(i)});
  sb.from('student_attendance').select('status').eq('date',today()).then(({data:td})=>{const n={P:0,A:0,L:0};(td||[]).forEach(x=>n[x.status]=(n[x.status]||0)+1);$('atoday').innerHTML=`<div class="chip P"><b>${n.P}</b><small>Present</small></div><div class="chip A"><b>${n.A}</b><small>Absent</small></div><div class="chip L"><b>${n.L}</b><small>Leave</small></div>`});
- $('ac').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;setView('Attendance · '+classLabel(c),()=>openTab('atthub'));attendance('students','student_attendance','student_id',true,c)};
+ $('ac').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;setView('Attendance · '+classLabel(c),()=>stuAttHub());attendance('students','student_attendance','student_id',true,c)};
  $('ab').onclick=()=>absentView();
- if(isAdm())$('at').onclick=()=>openTab('ta',()=>openTab('atthub'));
+ $('ahb').onclick=()=>attHistory('students');
+}
+async function attHub(){
+ const pm=$('pmain');
+ pm.innerHTML=`<div class="attHero"><div><small>${dayName(today())}</small><b>Attendance</b></div><div id="atoday" class="attsum"></div></div><div id="dayb0"></div><div class="shg" style="margin-top:14px"><button id="afs"><span>🎒</span>Students Attendance</button>${isAdm()?`<button id="aft"><span>🧑‍🏫</span>Teachers Attendance</button>`:''}</div>`;
+ dayInfo(today()).then(i=>{$('dayb0').innerHTML=dayBanner(i)});
+ sb.from('student_attendance').select('status').eq('date',today()).then(({data:td})=>{const n={P:0,A:0,L:0};(td||[]).forEach(x=>n[x.status]=(n[x.status]||0)+1);$('atoday').innerHTML=`<div class="chip P"><b>${n.P}</b><small>Present</small></div><div class="chip A"><b>${n.A}</b><small>Absent</small></div><div class="chip L"><b>${n.L}</b><small>Leave</small></div>`});
+ $('afs').onclick=()=>stuAttHub();
+ if(isAdm())$('aft').onclick=()=>tchAttHub();
 }
 async function mgtHub(){
  const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';

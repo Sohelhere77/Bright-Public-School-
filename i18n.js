@@ -432,11 +432,20 @@ window.I18N={
 "🚪 School chhod diya":["🚪 स्कूल छोड़ दिया","🚪 Left the school"],"Koi bachha nahi.":["कोई बच्चा नहीं।","No children."],
 /* v18 */
 "Folder":["फ़ोल्डर","Folder"],"Chalu bachhe":["चालू बच्चे","Current students"],
+/* v19: attendance folders + history */
+"Students Attendance":["विद्यार्थी उपस्थिति","Students Attendance"],"Teachers Attendance":["शिक्षक उपस्थिति","Teachers Attendance"],
+"Students Attendance History":["विद्यार्थी उपस्थिति इतिहास","Students Attendance History"],"Teachers Attendance History":["शिक्षक उपस्थिति इतिहास","Teachers Attendance History"],
+"Teachers Attendance lagayein":["शिक्षक उपस्थिति लगाएँ","Mark teachers attendance"],"📝 Attendance lagayein":["📝 उपस्थिति लगाएँ","📝 Mark attendance"],
+"📚 History / Records":["📚 इतिहास / रिकॉर्ड","📚 History / Records"],"📅 Din ka record":["📅 दिन का रिकॉर्ड","📅 Record of the day"],
+"Month":["महीना","Month"],"Dekhein":["देखें","View"],"Mahine ka chart":["महीने का चार्ट","Month chart"],"Din ke hisaab se":["दिन के हिसाब से","Day by day"],
+"Avg present":["औसत उपस्थिति","Avg present"],"Absent / Leave":["अनुपस्थित / छुट्टी","Absent / Leave"],"Nahi bhari":["नहीं भरी","Not marked"],
+"Is mahine ki attendance nahi bhari gayi.":["इस महीने की उपस्थिति नहीं भरी गई।","No attendance was marked this month."],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
 };
 window.I18N_RX=[
+ [/^(\d+) ki attendance nahi bhari gayi$/,m=>`${m[1]} की उपस्थिति नहीं भरी गई`,m=>`${m[1]} not marked`],
  [/^Left \/ Passed out ka total baki: (.*)$/,m=>`छोड़ा / पास आउट का कुल बकाया: ${m[1]}`,m=>`Left / Passed out total pending: ${m[1]}`],
  [/^Left \/ Passed out \((\d+)\)$/,m=>`छोड़ा / पास आउट (${m[1]})`,m=>`Left / Passed out (${m[1]})`],
  [/^(Fee jama hui|Fee judi|Discount mila): (.*) — parent ko batayein$/,m=>`${({'Fee jama hui':'फीस जमा हुई','Fee judi':'फीस जुड़ी','Discount mila':'छूट मिली'})[m[1]]}: ${m[2]} — अभिभावक को बताएँ`,m=>`${({'Fee jama hui':'Fee received','Fee judi':'Fee added','Discount mila':'Discount given'})[m[1]]}: ${m[2]} — tell the parent`],
