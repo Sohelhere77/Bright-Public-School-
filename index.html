@@ -221,6 +221,48 @@ html[data-theme="dark"] .bdayT .card.bd{background:rgba(255,255,255,.12);color:#
 .aftbl th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:transparent}
 .aftbl td{padding:10px;border-bottom:1px solid var(--line)}
 .aftbl tr:last-child td{border-bottom:0}
+/* ---- Exam Maker ---- */
+.mks{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.mksh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer}
+.mksh small{display:block;color:var(--mut);font-size:12px;margin-top:2px}.mksh i{font-style:normal;font-size:20px;color:var(--mut)}
+.mksb{padding:4px 14px 14px;border-top:1px solid var(--line)}
+.mkq{background:var(--surface2);border-radius:12px;padding:10px;margin:10px 0}
+.mkq textarea,.mkq input,.mkpn textarea{width:100%;box-sizing:border-box;margin:4px 0}
+.mkqh{display:flex;align-items:center;gap:8px}.mkqh b{font-size:15px}
+.mkmk{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);margin-left:auto}.mkmk input{width:64px!important;margin:0!important}
+.mkbt{display:flex;gap:4px}.mkbt button{padding:4px 9px}
+.mko{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mko label{display:flex;align-items:center;gap:6px}.mko b{width:16px}
+.mka{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:4px}.mka select{width:auto}
+.mkpr{display:flex;align-items:center;gap:6px}.mkpr input{flex:1}
+.mkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.mkck{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}.mkck input{width:auto;margin:0}
+.mkpn{background:var(--surface2);border:1px dashed var(--accent);border-radius:12px;padding:12px;margin:8px 0}
+.mkfix{position:sticky;bottom:76px;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+/* ---- paper (A4) ---- */
+.qpPage{position:relative;width:794px;height:1123px;box-sizing:border-box;background:#fff;color:#1b1b1b;overflow:hidden;font-family:"Plus Jakarta Sans","Noto Sans Devanagari",sans-serif;font-size:15px;line-height:1.5;margin:0 auto}
+.qpWrap{margin:0 auto 14px;overflow:hidden;position:relative;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.qpWrap .qpPage{margin:0}
+.th-classic{--qa:#2B1B14;--qb:#C9A24B;--qc:#F7F1E3}.th-blue{--qa:#14305C;--qb:#3B82F6;--qc:#EAF1FD}.th-green{--qa:#14502F;--qb:#2F9E63;--qc:#E7F5EC}.th-maroon{--qa:#6B1D2A;--qb:#D4A24C;--qc:#FBEFEF}
+.qpFrame{position:absolute;left:18px;right:18px;top:18px;bottom:46px;border:3px solid var(--qa);padding:22px 26px;box-sizing:border-box;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 6.5px var(--qb);overflow:hidden}
+.qpFt{position:absolute;left:34px;right:34px;bottom:16px;display:flex;justify-content:space-between;font-size:12px;color:#777}
+.qp .qpB{padding-bottom:10px}
+.qpHd{display:flex;align-items:center;gap:14px;justify-content:center}.qpHd img{height:70px;width:auto}
+.qpHt{text-align:center}.qpS{font-size:25px;font-weight:800;color:var(--qa);letter-spacing:.02em;line-height:1.15}.qpA{font-size:12px;color:#666;margin-top:2px}
+.qpE{margin:12px 0 8px;background:var(--qa);color:#fff;text-align:center;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;padding:7px 10px;border-radius:4px}
+.qpM{width:100%;border-collapse:collapse;font-size:14px}.qpM td{border:1px solid #cfc7b8;padding:6px 10px;width:50%}
+.qpN{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}
+.qpI{background:var(--qc);border-left:4px solid var(--qb);padding:8px 14px;border-radius:4px;font-size:13.5px}.qpI ol{margin:4px 0 0;padding-left:20px}
+.qpSc{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--qc);border-left:5px solid var(--qb);padding:6px 12px;margin-top:6px;font-size:14.5px}
+.qpSc b{color:var(--qa)}.qpSc span{color:#444}.qpSc i{font-style:normal;color:var(--qa);font-weight:600}.qpSc em{font-style:normal;font-weight:800;color:var(--qa);white-space:nowrap}
+.qpQ{display:flex;gap:8px;align-items:flex-start;padding-left:4px}
+.qpNo{width:26px;font-weight:700;flex:none}.qpBd{flex:1}.qpMk{width:44px;text-align:right;font-weight:700;font-size:13px;flex:none}
+.qpO{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:3px;font-size:14.5px}
+.qpBl{color:#555}.qpOr{text-align:center;font-weight:700;color:var(--qa);margin:4px 0;font-size:13px}
+.qpMt{border-collapse:collapse;width:92%;margin:4px 0;font-size:14.5px}.qpMt th{text-align:left;color:var(--qa);border-bottom:1.5px solid var(--qb);padding:2px 6px}.qpMt td{padding:3px 6px}
+.qpL i{display:block;height:24px;border-bottom:1px solid #bbb}
+.qpK{font-size:14.5px;padding-left:4px}
+@page{size:A4;margin:0}
+@media print{body.mkprinting>*:not(#mkPrint){display:none!important}#mkPrint .qpPage{margin:0;page-break-after:always;break-after:page}}
 </style>
 </head>
 <body>
@@ -909,10 +951,264 @@ async function rankFor(r){
 const rankMap=list=>{const g={};list.forEach(r=>(g[r.exam_id]=g[r.exam_id]||[]).push(r));const out={};Object.values(g).forEach(a=>a.forEach(r=>{out[r.id]={rank:1+a.filter(x=>+x.total>+r.total).length,count:a.length}}));return out};
 
 /* ----- Exams hub ----- */
+/* ---------- Exam Maker (question paper maker) ---------- */
+const MK={
+ T:{mcq:'MCQ (sahi option chuno)',fill:'Khali jagah bharo',tf:'Sahi / Galat',match:'Milan karo (Match)',vshort:'Ati laghu uttar',short:'Laghu uttar',long:'Dirgh uttar',custom:'Likho / Banao (free)'},
+ I:{mcq:['Choose the correct option.','सही विकल्प चुनिए।'],fill:['Fill in the blanks.','रिक्त स्थानों की पूर्ति कीजिए।'],tf:['Write True or False.','सही या गलत लिखिए।'],match:['Match the following.','मिलान कीजिए।'],vshort:['Answer in one word / sentence.','एक शब्द / वाक्य में उत्तर दीजिए।'],short:['Answer the following questions.','निम्नलिखित प्रश्नों के उत्तर दीजिए।'],long:['Answer in detail.','विस्तार से उत्तर दीजिए।'],custom:['','']},
+ LINES:{vshort:1,short:3,long:6},
+ INSTR:'All questions are compulsory.\nRead every question carefully before answering.\nWrite neatly and clearly.'
+};
+const mkLab=(l,en,hi)=>l==='en'?en:l==='hi'?hi:en+' / '+hi;
+const LETS='ABCDEFGHIJ';
+const mkNewQ=t=>t==='mcq'?{q:'',o:['','','',''],ans:''}:t==='match'?{q:'',pairs:[['',''],['',''],['',''],['','']]}:{q:'',ans:''};
+const mkSec=(i,type,m,cnt,at)=>({n:'Section '+LETS[i],type,instr:'',m,at:at||0,qs:[...Array(cnt)].map(()=>mkNewQ(type))});
+const mkSession=()=>{const d=new Date(),y=d.getFullYear(),a=d.getMonth()>=3?y:y-1;return a+'-'+String(a+1).slice(2)};
+function mkTemplate(cls){
+ if(['Nursery','LKG','UKG'].includes(cls))return [mkSec(0,'custom',2,5),mkSec(1,'match',2,2),mkSec(2,'mcq',2,5)];
+ if(+cls<=2)return [mkSec(0,'mcq',1,5),mkSec(1,'fill',1,5),mkSec(2,'tf',1,5),mkSec(3,'short',2,5),mkSec(4,'long',5,3)];
+ return [mkSec(0,'mcq',1,10),mkSec(1,'fill',1,5),mkSec(2,'tf',1,5),mkSec(3,'vshort',2,5),mkSec(4,'short',3,5),mkSec(5,'long',5,3)];
+}
+const mkFilled=q=>!!(String(q.q||'').trim()||(q.pairs&&q.pairs.some(p=>p[0]||p[1])));
+const mkShuf=n=>{const sh=n>3?2:1;return [...Array(n)].map((_,j)=>(j+sh)%n)};
+const secTotal=s=>{const qs=s.qs.filter(mkFilled);if(s.at&&s.at<qs.length)return s.at*(+s.m||0);return qs.reduce((a,q)=>a+(+q.m||+s.m||0),0)};
+const paperTotal=P=>P.secs.reduce((a,s)=>a+secTotal(s),0);
+const mkH=t=>esc(t).replace(/\n/g,'<br>');
+function mkParse(type,text){
+ const clean=t=>t.replace(/^\s*(?:Q\.?\s*)?\(?\d+[\).:\-]\s*/i,'').trim();
+ const lines=String(text||'').split(/\r?\n/).map(x=>x.trim());
+ if(type==='mcq'){
+  const out=[],optRe=/^\(?([a-dA-D])[\).:]\s*(.+)$/;let cur=null;
+  lines.forEach(ln=>{if(!ln)return;const m=ln.match(optRe);if(m&&cur&&cur.o.filter(Boolean).length<4){cur.o['abcd'.indexOf(m[1].toLowerCase())]=m[2].trim()}else{cur={q:clean(ln),o:['','','',''],ans:''};out.push(cur)}});
+  return out;
+ }
+ if(type==='match'){
+  const pairs=lines.filter(Boolean).map(l=>l.split(/\s*(?:=|→|–|-|:)\s*/)).filter(a=>a.length>=2).map(a=>[a[0].trim(),a.slice(1).join(' ').trim()]);
+  return pairs.length?[{q:'',pairs}]:[];
+ }
+ return lines.filter(Boolean).map(l=>({q:clean(l),ans:''}));
+}
+function mkFromAI(type,it){
+ if(type==='mcq'){const o=(it.options||[]).slice(0,4).map(String);while(o.length<4)o.push('');return {q:String(it.q||''),o,ans:'abcd'[+it.answer]||''}}
+ if(type==='tf')return {q:String(it.q||''),ans:it.answer===true||String(it.answer).toLowerCase()==='true'?'True':'False'};
+ if(type==='match')return {q:'',pairs:(it.pairs||[]).map(p=>[String(p[0]),String(p[1])])};
+ return {q:String(it.q||''),ans:String(it.answer==null?'':it.answer)};
+}
+async function mkAI(P,s,o){
+ const body={cls:clsEn(P.cls),subject:P.subject,topic:o.topic,type:s.type,count:o.n,diff:o.diff,lang:P.lang==='hi'?'hi':'en'};
+ const {data,error}=await sb.functions.invoke('question-ai',{body});
+ if(error){let m=error.message||'AI function nahi mila';try{const j=await error.context.json();m=j.error||m}catch(e){}
+  if(/not found|404|Failed to send|FunctionsFetch/i.test(m))m='AI function abhi deploy nahi hui (question-ai). Steps ke liye mujhe batayein.';throw new Error(m)}
+ if(!data||data.error)throw new Error((data&&data.error)||'AI se jawab nahi aaya');
+ return data.items.map(it=>mkFromAI(s.type,it));
+}
+async function mkTrivia(n){
+ const r=await fetch(`https://opentdb.com/api.php?amount=${n}&type=multiple&encode=url3986`);
+ if(r.status===429)throw new Error('Thodi der ruk kar dobara dabayein (free service ki limit)');
+ const j=await r.json();if(j.response_code!==0)throw new Error('Internet se question nahi mile, dobara try karein');
+ return j.results.map(x=>{const d=decodeURIComponent,o=x.incorrect_answers.map(d),a=d(x.correct_answer),pos=Math.floor(Math.random()*4);o.splice(pos,0,a);return {q:d(x.question),o,ans:'abcd'[pos]}});
+}
+
+/* ----- paper layout ----- */
+function mkQHtmlPaper(P,s,q,n,key){
+ const l=P.lang,mk=(+q.m||+s.m||0);
+ const right=['vshort','short','long','custom','match'].includes(s.type)&&mk?`<span class="qpMk">[${mk}]</span>`:'<span class="qpMk"></span>';
+ let b='';
+ const lines=k=>P.lines&&MK.LINES[k]?'<div class="qpL">'+'<i></i>'.repeat(MK.LINES[k])+'</div>':'';
+ if(s.type==='match'){
+  const pr=q.pairs.filter(p=>p[0]||p[1]),sh=mkShuf(pr.length);
+  b=(q.q?`<div>${mkH(q.q)}</div>`:'')+`<table class="qpMt"><tr><th>${mkLab(l,'Column A','स्तंभ A')}</th><th>${mkLab(l,'Column B','स्तंभ B')}</th></tr>${pr.map((p,i)=>`<tr><td>${i+1}. ${esc(p[0])}</td><td>(${'abcdefghij'[i]}) ${esc(pr[sh[i]][1])}</td></tr>`).join('')}</table>`;
+  if(key){const ans=pr.map((p,i)=>{const j=sh.indexOf(i);return (i+1)+'–'+'abcdefghij'[j]}).join(',  ');return `<div class="qpK"><b>${n}.</b> ${esc(ans)}</div>`}
+ }else if(s.type==='mcq'){
+  if(key){const k='abcd'.indexOf(q.ans);return `<div class="qpK"><b>${n}.</b> ${k>=0?'('+q.ans+') '+esc(q.o[k]):'—'}</div>`}
+  b=`<div>${mkH(q.q)}</div><div class="qpO">${q.o.map((o,k)=>o?`<span>(${'abcd'[k]}) ${esc(o)}</span>`:'').join('')}</div>`;
+ }else if(s.type==='fill'){
+  if(key)return `<div class="qpK"><b>${n}.</b> ${q.ans?esc(q.ans):'—'}</div>`;
+  const t=String(q.q);b=`<div>${mkH(t)}${/_{2,}|\.{4,}/.test(t)?'':' ________'}</div>`;
+ }else if(s.type==='tf'){
+  if(key)return `<div class="qpK"><b>${n}.</b> ${q.ans?esc(q.ans):'—'}</div>`;
+  b=`<div>${mkH(q.q)} <span class="qpBl">________</span></div>`;
+ }else{
+  if(key)return `<div class="qpK"><b>${n}.</b> ${q.ans?mkH(q.ans):'—'}</div>`;
+  b=`<div>${mkH(q.q)}</div>${lines(s.type)}`+(q.or?`<div class="qpOr">— ${mkLab(l,'OR','अथवा')} —</div><div>${mkH(q.or)}</div>${lines(s.type)}`:'');
+ }
+ return `<div class="qpQ"><span class="qpNo">${n}.</span><div class="qpBd">${b}</div>${right}</div>`;
+}
+function mkBlocks(P,key){
+ const l=P.lang,lab=(e,h)=>mkLab(l,e,h),B=[],total=paperTotal(P);
+ B.push({h:`<div class="qpHd"><img src="logo.png" alt="" onerror="this.style.display='none'"><div class="qpHt"><div class="qpS">${esc(v('school_name'))}</div><div class="qpA">${esc(v('address'))}${v('phone')?' · '+esc(v('phone')):''}</div></div></div><div class="qpE">${key?esc(lab('Answer Key','उत्तर कुंजी'))+' — ':''}${esc(P.exam)}</div><table class="qpM"><tr><td><b>${lab('Class','कक्षा')}:</b> ${esc(clsEn(P.cls))}</td><td><b>${lab('Subject','विषय')}:</b> ${esc(P.subject)}</td></tr><tr><td><b>${lab('Time','समय')}:</b> ${esc(P.time)}</td><td><b>${lab('Full Marks','पूर्णांक')}:</b> ${total}</td></tr>${P.date?`<tr><td colspan="2"><b>${lab('Date','दिनांक')}:</b> ${esc(fmt(P.date))}</td></tr>`:''}</table>${(!key&&P.nameLine)?`<div class="qpN"><span>${lab('Name','नाम')}: ______________________________</span><span>${lab('Roll No.','अनुक्रमांक')}: ________</span></div>`:''}`});
+ const ins=String(P.instr||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ if(!key&&ins.length)B.push({h:`<div class="qpI"><b>${lab('General Instructions','सामान्य निर्देश')}</b><ol>${ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`});
+ P.secs.forEach(s=>{
+  const qs=s.qs.filter(mkFilled);if(!qs.length)return;
+  const inst=(s.instr&&s.instr.trim())||(l==='both'?[MK.I[s.type][0],MK.I[s.type][1]].filter(Boolean).join(' / '):MK.I[s.type][l==='hi'?1:0]);
+  const att=s.at&&s.at<qs.length?s.at:0;
+  const mkTxt=att?`${att} × ${s.m} = ${att*s.m}`:(qs.every(q=>!q.m)?`${qs.length} × ${s.m} = ${qs.length*s.m}`:String(secTotal(s)));
+  const attTxt=att?' ('+mkLab(l,'Attempt any '+att,'किन्हीं '+att+' के उत्तर दीजिए')+')':'';
+  B.push({keep:1,h:`<div class="qpSc"><div><b>${esc(s.n)}</b>${inst?` <span>— ${esc(inst)}</span>`:''}<i>${esc(attTxt)}</i></div><em>[${mkTxt}]</em></div>`});
+  qs.forEach((q,i)=>B.push({h:mkQHtmlPaper(P,s,q,i+1,key)}));
+ });
+ return B;
+}
+function mkPack(B,hs,MAXH){
+ const pages=[[]];let used=0;
+ B.forEach((b,i)=>{let need=hs[i];if(b.keep&&B[i+1])need+=hs[i+1];
+  if(used+need>MAXH&&pages[pages.length-1].length){pages.push([]);used=0}
+  pages[pages.length-1].push(b.h);used+=hs[i]});
+ return pages;
+}
+async function mkPages(P,key){
+ try{await document.fonts.load('700 16px "Plus Jakarta Sans"');await document.fonts.load('700 16px "Noto Sans Devanagari"')}catch(e){}
+ const B=mkBlocks(P,key);
+ const m=document.createElement('div');m.className='qp';m.style.cssText='position:fixed;left:-9999px;top:0;width:700px;visibility:hidden';
+ m.innerHTML=B.map(b=>`<div class="qpB">${b.h}</div>`).join('');document.body.appendChild(m);
+ await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
+ const hs=[...m.children].map(e=>e.offsetHeight);m.remove();
+ const pages=mkPack(B,hs,1000),n=pages.length,l=P.lang;
+ return pages.map((arr,i)=>`<div class="qpPage qp th-${P.theme||'classic'}"><div class="qpFrame">${arr.map(h=>`<div class="qpB">${h}</div>`).join('')}</div><div class="qpFt"><span>${esc(P.subject)} · ${esc(clsEn(P.cls))}</span><span>${mkLab(l,'Page','पृष्ठ')} ${i+1}/${n}</span><span>${i===n-1&&!key?mkLab(l,'Best of luck!','शुभकामनाएँ!'):''}</span></div></div>`);
+}
+const loadH2C=()=>window.html2canvas?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=res;s.onerror=()=>rej(new Error('Library load nahi hui, internet check karein'));document.head.appendChild(s)});
+async function mkPdf(P,key,msg){
+ const pages=await mkPages(P,key);await loadH2C();await loadJsPdf();
+ const host=document.createElement('div');host.className='qpHost';host.style.cssText='position:fixed;left:-10000px;top:0';host.innerHTML=pages.join('');document.body.appendChild(host);
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),els=[...host.querySelectorAll('.qpPage')];
+ try{await new Promise(r=>setTimeout(r,120));
+  for(let i=0;i<els.length;i++){if(msg)msg.textContent=`PDF ban rahi hai (${i+1}/${els.length})...`;const cv=await html2canvas(els[i],{scale:2,useCORS:true,backgroundColor:'#fff'});if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.94),'JPEG',0,0,210,297)}
+ }finally{host.remove()}
+ return doc;
+}
+const mkName=(P,key)=>(key?'answer-key-':'question-paper-')+String(P.subject||'paper').replace(/\s+/g,'-')+'-'+String(clsEn(P.cls)).replace(/\s+/g,'-');
+async function mkPreview(key){
+ const P=MKP;setView(key?'Answer Key':'Question Paper',()=>mkEdit());
+ const pm=$('pmain');pm.innerHTML='<p class="mut">Paper ban raha hai...</p>';
+ const pages=await mkPages(P,key),W=Math.min(window.innerWidth-32,794),sc=W/794;
+ pm.innerHTML=`<div class="mkbar" style="position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0"><button id="mkpdf">⬇ PDF</button> <button class="g" id="mkprt">🖨 Print</button> <button class="g" id="mksh">📤 Share</button> <button class="g" id="mkky">${key?'📄 Question Paper':'🔑 Answer Key'}</button></div><p class="mut" id="mkm" style="margin:4px 0"></p><div>${pages.map(h=>`<div class="qpWrap" style="width:${794*sc}px;height:${1123*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:794px">${h}</div></div>`).join('')}</div>`;
+ const msg=$('mkm');
+ const run=async fn=>{try{await fn()}catch(e){msg.className='msg';msg.textContent=e.message}};
+ $('mkpdf').onclick=()=>run(async()=>{const d=await mkPdf(P,key,msg);d.save(mkName(P,key)+'.pdf');msg.textContent=''});
+ $('mksh').onclick=()=>run(async()=>{const d=await mkPdf(P,key,msg);const f=new File([d.output('blob')],mkName(P,key)+'.pdf',{type:'application/pdf'});msg.textContent='';if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:mkName(P,key)});else d.save(mkName(P,key)+'.pdf')});
+ $('mkprt').onclick=()=>{
+  let h=document.getElementById('mkPrint');if(h)h.remove();
+  h=document.createElement('div');h.id='mkPrint';h.innerHTML=pages.join('');document.body.appendChild(h);
+  document.body.classList.add('mkprinting');
+  const done=()=>{document.body.classList.remove('mkprinting');h.remove();window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);setTimeout(()=>window.print(),150);
+ };
+ $('mkky').onclick=()=>mkPreview(!key);
+}
+
+/* ----- list ----- */
+async function makerList(){
+ setView('Exam Maker',()=>openTab('examhub'));
+ const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';
+ const {data,error}=await sb.from('papers').select('id,title,class,subject,exam_name,exam_date,data,by_name,updated_at').order('updated_at',{ascending:false});
+ if(error){pm.innerHTML=`<p class="msg">${esc(/papers/.test(error.message)?'Pehle v19.sql Run karein (Supabase > SQL Editor).':error.message)}</p>`;return}
+ const clsOpts=CONFIG.classes.map(c=>`<option value="${c}">${classLabel(c)}</option>`).join('');
+ pm.innerHTML=`<div class="afbox" style="margin-bottom:14px"><b>➕ Naya question paper</b><div class="f" style="margin-top:8px"><label>Class<select id="nc">${clsOpts}</select></label><label>Subject<select id="ns"></select></label><label id="nsol" hidden>Subject ka naam<input id="nso"></label><label>Exam ka naam<input id="ne" value="Half Yearly Examination ${mkSession()}"></label><label>Shuruaat<select id="nt"><option value="auto">Class ke hisaab se taiyar format</option><option value="blank">Khali (khud banayein)</option></select></label></div><button id="nb">Banayein</button> <span id="nm" class="msg"></span></div><div class="afh">Mere papers</div><div id="pl"></div>`;
+ const fillSubs=()=>{$('ns').innerHTML=subs($('nc').value).map(x=>`<option>${esc(x)}</option>`).join('')+'<option value="__o">Other (khud likhein)</option>';$('nsol').hidden=true};
+ fillSubs();$('nc').onchange=fillSubs;$('ns').onchange=()=>{$('nsol').hidden=$('ns').value!=='__o'};
+ $('nb').onclick=()=>{
+  const cls=$('nc').value,sub=$('ns').value==='__o'?$('nso').value.trim():$('ns').value;
+  if(!sub){$('nm').textContent='Subject chunein';return}
+  MKP={id:null,cls,subject:sub,exam:$('ne').value.trim()||'Examination',date:'',time:['Nursery','LKG','UKG'].includes(cls)?'1 Hour':'2 Hours',lang:'en',theme:'classic',instr:MK.INSTR,nameLine:true,lines:false,secs:$('nt').value==='auto'?mkTemplate(cls):[]};
+  MKO={0:true};MKAI=null;mkEdit();
+ };
+ const list=data||[];
+ $('pl').innerHTML=list.length?list.map(p=>{const d=p.data||{},tot=paperTotal(Object.assign({secs:[]},d));return `<div class="stf"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(p.subject||'')}</b> · ${esc(clsEn(p.class||''))}<br><small class="mut">${esc(p.exam_name||'')}</small></div><div style="text-align:right"><b>${tot}</b> <small class="mut">marks</small><br><small class="mut">${esc(p.by_name||'')} · ${fmt(String(p.updated_at).slice(0,10))}</small></div></div><div style="margin-top:8px"><button data-o="${p.id}">Open</button> <button class="g" data-pv="${p.id}">⬇ PDF / Print</button> <button class="g" data-dup="${p.id}">Copy</button> <button class="r" data-del="${p.id}">Delete</button></div></div>`}).join(''):'<p class="mut">Abhi koi paper nahi hai. Upar se naya banayein.</p>';
+ const byId=id=>list.find(x=>x.id===id);
+ const load=p=>{MKP=Object.assign({id:p.id,cls:p.class,subject:p.subject,exam:p.exam_name,date:p.exam_date||''},JSON.parse(JSON.stringify(p.data||{})));MKP.secs=MKP.secs||[];MKO={};MKAI=null};
+ $('pl').onclick=async e=>{
+  const t=e.target,o=t.dataset.o,pv=t.dataset.pv,dup=t.dataset.dup,del=t.dataset.del;
+  if(o){load(byId(o));MKO={0:true};mkEdit()}
+  else if(pv){load(byId(pv));mkPreview(false)}
+  else if(dup){const p=byId(dup);load(p);MKP.id=null;MKP.exam=(MKP.exam||'')+' (copy)';await mkSave(true);makerList()}
+  else if(del&&confirm('Ye paper hamesha ke liye hata dein?')){const {error}=await sb.from('papers').delete().eq('id',del);if(error)alert(error.message);else makerList()}
+ };
+}
+
+/* ----- editor ----- */
+let MKP=null,MKO={},MKAI=null;
+async function mkSave(quiet){
+ const P=MKP,row={title:`${P.exam} — ${P.subject} (${clsEn(P.cls)})`,class:P.cls,subject:P.subject,exam_name:P.exam,exam_date:P.date||null,data:{lang:P.lang,theme:P.theme,time:P.time,instr:P.instr,nameLine:P.nameLine,lines:P.lines,secs:P.secs}};
+ let r;
+ if(P.id)r=await sb.from('papers').update(row).eq('id',P.id).select('id').maybeSingle();
+ else{r=await sb.from('papers').insert(row).select('id').maybeSingle();if(r.data)P.id=r.data.id}
+ if(r.error){if(!quiet)alert(r.error.message);return false}
+ return true;
+}
+function mkQEdit(s,si,q,qi){
+ const d=`data-s="${si}" data-q="${qi}"`;let b='';
+ const ansSel=opts=>`<label class="mka">Sahi jawab <select ${d} data-f="ans"><option value="">—</option>${opts.map(x=>`<option value="${x[0]}" ${q.ans===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>`;
+ if(s.type==='match'){
+  b=`<div class="mkp">${q.pairs.map((p,pi)=>`<div class="mkpr"><input ${d} data-p="${pi}" data-f="pl" placeholder="Column A" value="${esc(p[0])}"><span>→</span><input ${d} data-p="${pi}" data-f="pr" placeholder="Column B (sahi jodi)" value="${esc(p[1])}"></div>`).join('')}<button class="g" data-a="pairadd" ${d}>+ Jodi</button></div>`;
+ }else{
+  b=`<textarea ${d} data-f="q" rows="2" placeholder="${s.type==='fill'?'Sawaal likhein (khali jagah ke liye ____)':'Sawaal likhein'}">${esc(q.q)}</textarea>`;
+  if(s.type==='mcq')b+=`<div class="mko">${[0,1,2,3].map(k=>`<label><b>${'ABCD'[k]}</b><input ${d} data-f="o" data-k="${k}" value="${esc(q.o[k]||'')}"></label>`).join('')}</div>`+ansSel('abcd'.split('').map(x=>[x,x.toUpperCase()]));
+  else if(s.type==='tf')b+=ansSel([['True','True / Sahi'],['False','False / Galat']]);
+  else b+=`<input ${d} data-f="ans" placeholder="Uttar / answer key (optional)" value="${esc(q.ans||'')}">`;
+  if(['vshort','short','long'].includes(s.type))b+=`<input ${d} data-f="or" placeholder="OR — vikalpik sawaal (optional)" value="${esc(q.or||'')}">`;
+ }
+ return `<div class="mkq"><div class="mkqh"><b>${qi+1}.</b><label class="mkmk">marks <input ${d} data-f="m" type="number" min="0" placeholder="${s.m}" value="${q.m||''}"></label><span class="mkbt"><button class="g" data-a="qup" ${d}>↑</button><button class="g" data-a="qdn" ${d}>↓</button><button class="r" data-a="qdel" ${d}>✕</button></span></div>${b}</div>`;
+}
+function mkPanel(s,si){
+ if(MKAI.mode==='bulk')return `<div class="mkpn"><b>📋 Ek saath paste karein</b><p class="mut" style="margin:4px 0"><small>${s.type==='mcq'?'Sawaal ki line, uske neeche a) b) c) d) options. Agle sawaal se pehle khali line chhodein.':s.type==='match'?'Har line mein: Column A = Column B':'Har line mein ek sawaal. (1. 2. numbering apne aap hat jayegi)'}</small></p><textarea id="mkbt" rows="7"></textarea><button data-a="bulkgo" data-s="${si}">Jodein</button> <button class="g" data-a="panelx">Band</button></div>`;
+ return `<div class="mkpn"><b>🤖 Auto questions (AI)</b><div class="f" style="margin-top:6px"><label>Chapter / topic (optional)<input id="mkat" placeholder="jaise: Plants, Addition, Noun"></label><label>Kitne sawaal<input id="mkan" type="number" min="1" max="20" value="5"></label><label>Level<select id="mkad"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div><button data-a="aigo" data-s="${si}">Sawaal banayein</button> <button class="g" data-a="panelx">Band</button> <span id="mkam" class="msg"></span></div>`;
+}
+function mkSecEdit(s,si){
+ const open=MKO[si],filled=s.qs.filter(mkFilled).length;
+ return `<div class="mks"><div class="mksh" data-a="secopen" data-s="${si}"><div><b>${esc(s.n)}</b><small>${MK.T[s.type]} · ${filled} sawaal · ${secTotal(s)} marks</small></div><i>${open?'▾':'▸'}</i></div>${open?`<div class="mksb"><div class="f"><label>Section ka naam<input data-s="${si}" data-f="sn" value="${esc(s.n)}"></label><label>Type<select data-s="${si}" data-f="st">${Object.keys(MK.T).map(k=>`<option value="${k}" ${k===s.type?'selected':''}>${MK.T[k]}</option>`).join('')}</select></label><label>Har sawaal ke marks<input data-s="${si}" data-f="sm" type="number" min="0" value="${s.m}"></label><label>Kitne karne hain (0 = sab)<input data-s="${si}" data-f="sa" type="number" min="0" value="${s.at||0}"></label></div><label>Nirdesh (khali = apne aap)<input data-s="${si}" data-f="si" value="${esc(s.instr||'')}"></label>${s.qs.map((q,qi)=>mkQEdit(s,si,q,qi)).join('')}<div class="mkbar"><button data-a="qadd" data-s="${si}">+ Sawaal</button> <button class="g" data-a="bulk" data-s="${si}">📋 Ek saath paste</button> <button class="g" data-a="ai" data-s="${si}">🤖 Auto (AI)</button>${s.type==='mcq'?` <button class="g" data-a="gk" data-s="${si}">🌐 GK (free)</button> <span id="mkgm" class="msg"></span>`:''}</div>${MKAI&&MKAI.s===si?mkPanel(s,si):''}<div class="mkbar"><button class="g" data-a="secup" data-s="${si}">↑ Section</button> <button class="g" data-a="secdn" data-s="${si}">↓ Section</button> <button class="r" data-a="secdel" data-s="${si}">Section hatayein</button></div></div>`:''}</div>`;
+}
+function mkEdit(){
+ const P=MKP;
+ setView('Question Paper',async()=>{await mkSave(true);makerList()});
+ const pm=$('pmain');
+ const sOpts=subs(P.cls).includes(P.subject)?subs(P.cls):[...subs(P.cls),P.subject];
+ pm.innerHTML=`<div class="afbox"><div class="f"><label>Exam ka naam<input data-h="exam" value="${esc(P.exam)}"></label><label>Class<select data-h="cls">${CONFIG.classes.map(c=>`<option value="${c}" ${c===P.cls?'selected':''}>${classLabel(c)}</option>`).join('')}</select></label><label>Subject<select data-h="subject">${sOpts.map(x=>`<option ${x===P.subject?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label>Date (optional)<input data-h="date" type="date" value="${P.date||''}"></label><label>Samay<input data-h="time" value="${esc(P.time)}"></label><label>Bhasha (labels)<select data-h="lang"><option value="en" ${P.lang==='en'?'selected':''}>English</option><option value="hi" ${P.lang==='hi'?'selected':''}>Hindi</option><option value="both" ${P.lang==='both'?'selected':''}>Dono</option></select></label><label>Rang<select data-h="theme">${[['classic','Classic (brown + gold)'],['blue','Royal blue'],['green','Green'],['maroon','Maroon']].map(x=>`<option value="${x[0]}" ${P.theme===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label></div><label>General instructions (har line mein ek)<textarea data-h="instr" rows="3">${esc(P.instr||'')}</textarea></label><div class="mkbar"><label class="mkck"><input type="checkbox" data-h="nameLine" ${P.nameLine?'checked':''}> Name / Roll no. line</label><label class="mkck"><input type="checkbox" data-h="lines" ${P.lines?'checked':''}> Likhne ki lines</label></div></div><div class="afh">Sections</div>${P.secs.map(mkSecEdit).join('')}<button class="g" data-a="secadd">+ Naya section</button><div class="mkfix"><span>Total: <b id="mkTot">${paperTotal(P)}</b> marks</span><span><button class="g" data-a="save">Save</button> <button data-a="pv">Paper dekhein</button></span></div><p id="mksm" class="msg"></p>`;
+ const upd=()=>{const t=$('mkTot');if(t)t.textContent=paperTotal(P)};
+ const secOf=t=>P.secs[+t.dataset.s],qOf=t=>secOf(t).qs[+t.dataset.q];
+ const mv=(arr,i,d)=>{const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]};
+ pm.oninput=pm.onchange=e=>{
+  const t=e.target;
+  if(t.dataset.h){const k=t.dataset.h;P[k]=t.type==='checkbox'?t.checked:t.value;if(e.type==='change'&&k==='cls'){P.subject=subs(P.cls)[0]||P.subject;mkEdit()}return}
+  const f=t.dataset.f;if(!f)return;
+  const s=secOf(t),q=t.dataset.q!=null?qOf(t):null;
+  if(f==='q')q.q=t.value;else if(f==='ans')q.ans=t.value;else if(f==='o')q.o[+t.dataset.k]=t.value;else if(f==='or')q.or=t.value;else if(f==='m')q.m=+t.value||0;
+  else if(f==='pl')q.pairs[+t.dataset.p][0]=t.value;else if(f==='pr')q.pairs[+t.dataset.p][1]=t.value;
+  else if(f==='sn')s.n=t.value;else if(f==='sm')s.m=+t.value||0;else if(f==='sa')s.at=+t.value||0;else if(f==='si')s.instr=t.value;
+  else if(f==='st'&&e.type==='change'){s.type=t.value;s.qs=s.qs.map(o=>{const n=mkNewQ(s.type);n.q=o.q||'';return n});mkEdit();return}
+  upd();
+ };
+ pm.onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,s=b.dataset.s!=null?P.secs[+b.dataset.s]:null,si=+b.dataset.s,qi=+b.dataset.q;
+  if(a==='secopen'){MKO[si]=!MKO[si];MKAI=null;mkEdit()}
+  else if(a==='secadd'){P.secs.push(mkSec(P.secs.length%10,'short',2,3));MKO[P.secs.length-1]=true;mkEdit()}
+  else if(a==='secdel'){if(confirm('Ye section hata dein?')){P.secs.splice(si,1);MKO={};MKAI=null;mkEdit()}}
+  else if(a==='secup'){mv(P.secs,si,-1);MKO={};mkEdit()}else if(a==='secdn'){mv(P.secs,si,1);MKO={};mkEdit()}
+  else if(a==='qadd'){s.qs.push(mkNewQ(s.type));mkEdit()}
+  else if(a==='qdel'){s.qs.splice(qi,1);mkEdit()}else if(a==='qup'){mv(s.qs,qi,-1);mkEdit()}else if(a==='qdn'){mv(s.qs,qi,1);mkEdit()}
+  else if(a==='pairadd'){s.qs[qi].pairs.push(['','']);mkEdit()}
+  else if(a==='bulk'){MKAI={s:si,mode:'bulk'};mkEdit()}
+  else if(a==='ai'){MKAI={s:si,mode:'ai'};mkEdit()}
+  else if(a==='panelx'){MKAI=null;mkEdit()}
+  else if(a==='bulkgo'){const items=mkParse(s.type,$('mkbt').value);if(!items.length)return;s.qs=s.qs.filter(mkFilled).concat(items);MKAI=null;mkEdit()}
+  else if(a==='aigo'){
+   const m=$('mkam');m.className='mut';m.textContent='AI sawaal bana raha hai... (10-20 second)';b.disabled=true;
+   try{const items=await mkAI(P,s,{topic:$('mkat').value.trim(),n:Math.max(1,Math.min(20,+$('mkan').value||5)),diff:$('mkad').value});s.qs=s.qs.filter(mkFilled).concat(items);MKAI=null;mkEdit()}
+   catch(x){b.disabled=false;m.className='msg';m.textContent=x.message}
+  }
+  else if(a==='gk'){
+   const m=$('mkgm');m.className='mut';m.textContent='Internet se aa rahe hain...';
+   try{const items=await mkTrivia(5);s.qs=s.qs.filter(mkFilled).concat(items);mkEdit()}catch(x){m.className='msg';m.textContent=x.message}
+  }
+  else if(a==='save'){const ok=await mkSave(false);$('mksm').className=ok?'ok':'msg';$('mksm').textContent=ok?'Save ho gaya ✓':''}
+  else if(a==='pv'){if(!paperTotal(P)){$('mksm').className='msg';$('mksm').textContent='Pehle kuch sawaal likhein';return}if(await mkSave(false))mkPreview(false)}
+ };
+}
+
 function examHub(){
  const t=(k,ic,l)=>`<button data-hk="${k}"><span>${ic}</span>${l}</button>`;
- $('pmain').innerHTML=`<div class="shg" id="hub">${t('marks','📝','Marks entry')}${isAdm()&&canEd('exams')?t('setup','⚙️','Exam setup'):''}${t('results','🏆','Results')}</div><p class="mut"><small>Exam setup: kitne exam honge aur har class ke subject aur marks. Marks entry: exam ke baad marks bharkar Submit karein, result ban jayega.</small></p>`;
- $('hub').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.hk;if(k==='marks')marksEntry();else if(k==='setup')examSetup();else openTab('resulthub',()=>openTab('examhub'))};
+ $('pmain').innerHTML=`<div class="shg" id="hub">${t('marks','📝','Marks entry')}${isAdm()&&canEd('exams')?t('setup','⚙️','Exam setup'):''}${canEd('exams')?t('maker','📝','Exam Maker'):''}${t('results','🏆','Results')}</div><p class="mut"><small>Exam setup: kitne exam honge aur har class ke subject aur marks. Marks entry: exam ke baad marks bharkar Submit karein, result ban jayega.</small></p>`;
+ $('hub').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.hk;if(k==='marks')marksEntry();else if(k==='maker')makerList();else if(k==='setup')examSetup();else openTab('resulthub',()=>openTab('examhub'))};
 }
 
 /* ----- Exam setup (Admin) ----- */
