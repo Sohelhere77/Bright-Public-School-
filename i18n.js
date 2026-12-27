@@ -464,6 +464,17 @@ window.I18N={
 "Sawaal likhein":["सवाल लिखें","Write the question"],"Sahi jawab":["सही जवाब","Correct answer"],
 "🔑 Answer Key":["🔑 उत्तर कुंजी","🔑 Answer Key"],"📄 Question Paper":["📄 प्रश्न पत्र","📄 Question Paper"],"🖨 Print":["🖨 प्रिंट","🖨 Print"],"📤 Share":["📤 शेयर","📤 Share"],"⬇ PDF":["⬇ PDF","⬇ PDF"],
 "Question Paper":["प्रश्न पत्र","Question Paper"],"Answer Key":["उत्तर कुंजी","Answer Key"],"Paper ban raha hai...":["पेपर बन रहा है...","Building the paper..."],
+/* v22: school calendar (full year) */
+"Aaj":["आज","Today"],"School chalu din":["स्कूल चालू दिन","School working days"],"Sarkari chhutti (Mon-Sat)":["सरकारी छुट्टी (सोम-शनि)","Govt holidays (Mon-Sat)"],"School ne band kiye":["स्कूल ने बंद किए","Closed by school"],
+"Sarkari chhutti":["सरकारी छुट्टी","Official holiday"],"School band (karan ke saath)":["स्कूल बंद (कारण के साथ)","School closed (with reason)"],"Friday half day":["शुक्रवार हाफ डे","Friday half day"],
+"📆 Kai din ek saath band karein (vacation / function)":["📆 कई दिन एक साथ बंद करें (छुट्टियाँ / कार्यक्रम)","📆 Close several days together (vacation / function)"],
+"Se":["से","From"],"Tak":["तक","To"],"Karan":["कारण","Reason"],"jaise: Summer vacation":["जैसे: गर्मी की छुट्टियाँ","e.g. Summer vacation"],"Band karein":["बंद करें","Close"],"Wapas khula karein":["वापस खुला करें","Reopen"],
+"Is saal ki chhuttiyan":["इस साल की छुट्टियाँ","Holidays this year"],"Is din ko":["इस दिन को","This day"],"Karan (band / half day ka)":["कारण (बंद / हाफ डे का)","Reason (closed / half day)"],
+"jaise: local mela, Principal bahar, baarish":["जैसे: स्थानीय मेला, प्रिंसिपल बाहर, बारिश","e.g. local fair, Principal away, rain"],"Pehle jaisa karein":["पहले जैसा करें","Reset to normal"],"Koi chhutti nahi.":["कोई छुट्टी नहीं।","No holidays."],
+"Khula (holiday par)":["खुला (छुट्टी पर भी)","Open (despite holiday)"],"School band":["स्कूल बंद","School closed"],"Sunday (weekly chhutti)":["रविवार (साप्ताहिक छुट्टी)","Sunday (weekly off)"],
+"Sarkari chhutti - school band":["सरकारी छुट्टी - स्कूल बंद","Official holiday - school closed"],"Tarikhen sahi chunein":["तारीख़ें सही चुनें","Choose valid dates"],
+"In tarikhon mein koi chalu din nahi hai":["इन तारीख़ों में कोई चालू दिन नहीं है","There is no working day in these dates"],
+"Ye entry hata dein?":["यह एंट्री हटा दें?","Delete this entry?"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
