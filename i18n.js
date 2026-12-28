@@ -475,11 +475,16 @@ window.I18N={
 "Sarkari chhutti - school band":["सरकारी छुट्टी - स्कूल बंद","Official holiday - school closed"],"Tarikhen sahi chunein":["तारीख़ें सही चुनें","Choose valid dates"],
 "In tarikhon mein koi chalu din nahi hai":["इन तारीख़ों में कोई चालू दिन नहीं है","There is no working day in these dates"],
 "Ye entry hata dein?":["यह एंट्री हटा दें?","Delete this entry?"],
+/* v23: festival / school-celebrated days */
+"Tyohar ki chhutti":["त्योहार की छुट्टी","Festival holiday"],"Sarkari / Jayanti chhutti":["सरकारी / जयंती छुट्टी","Govt / Jayanti holiday"],
+"School mein manaya jayega":["स्कूल में मनाया जाएगा","Celebrated in school"],"School mein manaya jayega (khula)":["स्कूल में मनाया जाएगा (खुला)","Celebrated in school (open)"],"School event":["स्कूल कार्यक्रम","School event"],
+"Tyohar ki chhutti - school band":["त्योहार की छुट्टी - स्कूल बंद","Festival holiday - school closed"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
 };
 window.I18N_RX=[
+ [/^(.*) - school mein manaya jayega$/,m=>`${m[1]} - स्कूल में मनाया जाएगा`,m=>`${m[1]} - celebrated in school`],
  [/^(\d+) ki attendance nahi bhari gayi$/,m=>`${m[1]} की उपस्थिति नहीं भरी गई`,m=>`${m[1]} not marked`],
  [/^Left \/ Passed out ka total baki: (.*)$/,m=>`छोड़ा / पास आउट का कुल बकाया: ${m[1]}`,m=>`Left / Passed out total pending: ${m[1]}`],
  [/^Left \/ Passed out \((\d+)\)$/,m=>`छोड़ा / पास आउट (${m[1]})`,m=>`Left / Passed out (${m[1]})`],
