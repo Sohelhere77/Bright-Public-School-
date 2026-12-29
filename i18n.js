@@ -479,6 +479,20 @@ window.I18N={
 "Tyohar ki chhutti":["त्योहार की छुट्टी","Festival holiday"],"Sarkari / Jayanti chhutti":["सरकारी / जयंती छुट्टी","Govt / Jayanti holiday"],
 "School mein manaya jayega":["स्कूल में मनाया जाएगा","Celebrated in school"],"School mein manaya jayega (khula)":["स्कूल में मनाया जाएगा (खुला)","Celebrated in school (open)"],"School event":["स्कूल कार्यक्रम","School event"],
 "Tyohar ki chhutti - school band":["त्योहार की छुट्टी - स्कूल बंद","Festival holiday - school closed"],
+/* v24: Notes */
+"Notes":["नोट्स","Notes"],"Notes folder":["नोट्स फ़ोल्डर","Notes folder"],"Class folders":["क्लास फ़ोल्डर","Class folders"],"📌 Pinned":["📌 पिन किए हुए","📌 Pinned"],"Haal ke notes":["हाल के नोट्स","Recent notes"],
+"Abhi koi note nahi. Class chunkar naya note banayein.":["अभी कोई नोट नहीं। क्लास चुनकर नया नोट बनाएँ।","No notes yet. Choose a class and create a new note."],
+"🔍 Notes khojein (title / subject)":["🔍 नोट्स खोजें (शीर्षक / विषय)","🔍 Search notes (title / subject)"],"Kuch nahi mila.":["कुछ नहीं मिला।","Nothing found."],
+"➕ Naya note":["➕ नया नोट","➕ New note"],"📄 Poore subject ka PDF":["📄 पूरे विषय का PDF","📄 PDF of the whole subject"],"Kaise shuru karein?":["कैसे शुरू करें?","How to start?"],
+"Khali note":["खाली नोट","Blank note"],"Chapter notes":["चैप्टर नोट्स","Chapter notes"],"Question - Answer":["प्रश्न - उत्तर","Question - Answer"],"Revision (jaldi yaad)":["रिवीज़न (जल्दी याद)","Revision (quick recall)"],"Vocabulary table":["शब्दावली तालिका","Vocabulary table"],"Formula / Rules sheet":["फ़ॉर्मूला / नियम शीट","Formula / Rules sheet"],
+"Is subject mein abhi koi note nahi.":["इस विषय में अभी कोई नोट नहीं।","No notes in this subject yet."],"Poore subject ka PDF":["पूरे विषय का PDF","Whole subject PDF"],
+"Note ka title (jaise: Chapter 3 - Plants)":["नोट का शीर्षक (जैसे: चैप्टर 3 - पौधे)","Note title (e.g. Chapter 3 - Plants)"],"Chapter / topic (optional)":["चैप्टर / टॉपिक (वैकल्पिक)","Chapter / topic (optional)"],
+"📌 Pin":["📌 पिन","📌 Pin"],"👥 Dusre teachers ko dikhayein":["👥 दूसरे शिक्षकों को दिखाएँ","👥 Show to other teachers"],"👁 Sirf dekh sakte hain (dusre teacher ka shared note)":["👁 सिर्फ़ देख सकते हैं (दूसरे शिक्षक का शेयर किया नोट)","👁 View only (another teacher's shared note)"],
+"📄 PDF banayein":["📄 PDF बनाएँ","📄 Make PDF"],"⬇ TXT":["⬇ TXT","⬇ TXT"],"📋 Text copy":["📋 टेक्स्ट कॉपी","📋 Copy text"],"Apne notes mein copy karein":["अपने नोट्स में कॉपी करें","Copy to my notes"],
+"Ye note hamesha ke liye hata dein?":["यह नोट हमेशा के लिए हटा दें?","Delete this note for good?"],"Save ho gaya ✓":["सेव हो गया ✓","Saved ✓"],"Likh rahe hain...":["लिख रहे हैं...","Typing..."],
+"Subject Notes PDF":["विषय नोट्स PDF","Subject Notes PDF"],"Note PDF":["नोट PDF","Note PDF"],"Pages ban rahe hain...":["पेज बन रहे हैं...","Building pages..."],"Cover page":["कवर पेज","Cover page"],"Akshar ka size":["अक्षर का आकार","Text size"],
+"Table":["टेबल","Table"],"Dhundhein / Badlein":["ढूँढें / बदलें","Find / Replace"],"Dhundhein":["ढूँढें","Find"],"Isse badlein":["इससे बदलें","Replace with"],"Agla dhundhein":["अगला ढूँढें","Find next"],"Sab badlein":["सब बदलें","Replace all"],
+"Table daalein":["टेबल डालें","Insert table"],"Table hatayein":["टेबल हटाएँ","Delete table"],"Boxes":["बॉक्स","Boxes"],"Symbols":["चिह्न","Symbols"],"Text ka rang":["टेक्स्ट का रंग","Text colour"],"Highlight":["हाइलाइट","Highlight"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]

@@ -278,6 +278,35 @@ html[data-theme="dark"] .bdayT .card.bd{background:rgba(255,255,255,.12);color:#
 .cd.t{outline:2px solid var(--accent);outline-offset:1px;font-weight:800}
 .cleg{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px;color:var(--mut);margin:4px 0}.cleg .cd{width:16px;height:16px;aspect-ratio:auto;border-radius:5px;cursor:default;vertical-align:middle}.cleg em{font-style:normal}
 .cc.h{background:#7C3AED;color:#fff}.cc.g{background:#2563EB;color:#fff}.cc.ev{background:var(--ok);color:#fff}.cc.x{background:var(--red);color:#fff}.cc.hf{background:var(--amber);color:#1b1b1b}.cc.ov{background:var(--ok);color:#fff}.cc.off{background:var(--surface2);color:var(--red)}
+/* ---- Notes ---- */
+.nttb{display:flex;gap:8px;overflow-x:auto;padding:8px 6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;position:sticky;top:0;z-index:7;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.ntg{display:flex;gap:2px;padding-right:8px;border-right:1px solid var(--line);flex:none}.ntg:last-child{border-right:0}
+.nttb button{min-width:38px;height:38px;padding:0 8px;background:transparent;color:var(--ink);border:1px solid transparent;border-radius:10px;font-size:16px;cursor:pointer;font-family:inherit}
+.nttb button:active,.nttb button.on{background:var(--accent);color:#fff}
+.ntpop{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.ntsws{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ntsw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;color:#555}
+.ntsym{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;margin-top:6px;max-height:190px;overflow:auto}
+.ntsym button{height:38px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;font-size:18px;cursor:pointer;padding:0}
+.ntEd{min-height:55vh;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;outline:none;font-family:"Plus Jakarta Sans","Noto Sans Devanagari",sans-serif}
+.ntEd:focus{border-color:var(--accent)}
+.ntbar{display:flex;justify-content:space-between;font-size:12px;margin:6px 2px 10px}
+.nbody{font-size:16px;line-height:1.65;word-break:break-word}
+.nbody h1{font-size:24px;margin:.6em 0 .3em;color:var(--qa,var(--accent))}.nbody h2{font-size:20px;margin:.6em 0 .3em;color:var(--qa,var(--accent))}.nbody h3{font-size:17px;margin:.5em 0 .2em}
+.nbody p{margin:.4em 0}.nbody ul,.nbody ol{margin:.4em 0;padding-left:26px}
+.nbody blockquote{border-left:4px solid #bbb;margin:.6em 0;padding:.2em 1em;opacity:.85;font-style:italic}
+.nbody table{border-collapse:collapse;width:100%;margin:.6em 0}.nbody td,.nbody th{border:1px solid #9a9a9a;padding:6px 8px;min-width:36px;vertical-align:top}.nbody th{background:rgba(127,127,127,.16)}
+.nbody hr{border:0;border-top:2px solid #c9a24b;margin:1em 0}
+.nbody .nb{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:.7em 0;color:#1b1b1b}
+.nbody .nb-imp{background:#FDECEC;border-color:#D32F2F}.nbody .nb-ex{background:#E8F4FD;border-color:#1565C0}.nbody .nb-def{background:#E9F6EC;border-color:#2E7D32}.nbody .nb-qa{background:#FFF6E0;border-color:#EF6C00}
+.nbody img{max-width:100%;height:auto;border-radius:6px}
+.nbody ul.todo{list-style:none;padding-left:4px}.nbody ul.todo li::before{content:'\2610';margin-right:8px;font-size:18px;cursor:pointer}
+.nbody ul.todo li[data-d="1"]::before{content:'\2611';color:#2E7D32}.nbody ul.todo li[data-d="1"]{text-decoration:line-through;opacity:.7}
+.qpPage .nbody{color:#1b1b1b}
+.ntH{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--qb);padding-bottom:6px;font-size:12.5px;color:#555;gap:8px}
+.ntHs{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--qa)}.ntHs img{height:28px;width:auto}
+.ntT{font-size:26px;margin:12px 0 2px;color:var(--qa)}.ntCh{color:#666;margin-bottom:8px}
+.ntCv{text-align:center;padding-top:60px}.ntCv img{height:96px}.ntCs{font-size:28px;font-weight:800;color:var(--qa);margin-top:10px}
+.ntCk{font-size:54px;font-weight:800;letter-spacing:.15em;color:var(--qb);margin:34px 0 8px}.ntCm{font-size:22px;font-weight:700}.ntCn{color:#666;margin:6px 0 18px}.ntCl{text-align:left;display:inline-block;font-size:15px}
 </style>
 </head>
 <body>
@@ -440,6 +469,7 @@ const allowed=k=>{
   case 'needs':return canSee('needs');
   case 'missing':return canSee('missing')&&canSee('students');
   case 'cal':return canSee('calendar');
+  case 'notes':return true;
   case 'notices':return canSee('notices');
   case 'site':case 'timetable':case 'gallery':return canSee('website');
   default:return isAdm();
@@ -467,6 +497,7 @@ const TABS={
  needs:{label:'School Needs / स्कूल की ज़रूरतें',run:needsView},
  missing:{label:'Missing info / अधूरी जानकारी',run:missingView},
  cal:{label:'School Calendar / स्कूल कैलेंडर',run:calendarView},
+ notes:{label:'Notes / नोट्स',run:notesHome},
  timetable:{label:'Time Table / समय सारणी',run:ttAdmin},
  examhub:{label:'Exams / परीक्षा',run:examHub},
  resulthub:{label:'Results / परिणाम',run:resultHub},
@@ -475,7 +506,7 @@ const TABS={
  gallery:{label:'Gallery',run:()=>crud('gallery',[['url','Photos (ek saath kai chun sakte hain)','photos'],['caption','Caption (optional)']],['url','caption'],'created_at',true)}
 };
 
-const ICON={cal:'🗓️',missing:'⚠️',needs:'📌',timetable:'🕒',examhub:'📝',resulthub:'🏆',staffhub:'👥',atthub:'✅',mgthub:'💰',fees:'💰',salary:'💼',site:'✏️',staff:'👥',students:'🎓',sa:'✅',ta:'🧑‍🏫',teachers:'👩‍🏫',notices:'📢',gallery:'🖼️'};
+const ICON={notes:'📒',cal:'🗓️',missing:'⚠️',needs:'📌',timetable:'🕒',examhub:'📝',resulthub:'🏆',staffhub:'👥',atthub:'✅',mgthub:'💰',fees:'💰',salary:'💼',site:'✏️',staff:'👥',students:'🎓',sa:'✅',ta:'🧑‍🏫',teachers:'👩‍🏫',notices:'📢',gallery:'🖼️'};
 const setBar=a=>{[['bHome','home'],['bAdm','adm'],['bFee','fee'],['bAtt','att'],['bMgt','mgt'],['bMenu','panel']].forEach(([id,k])=>$(id).classList.toggle('on',a===k));const bar=$('bar'),on=bar.querySelector('button.on');if(on)bar.scrollTo({left:on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2,behavior:'smooth'})};
 function showFee(){$('site').hidden=true;$('admView').hidden=true;$('panelView').hidden=true;$('feeView').hidden=false;$('sheet').hidden=true;setBar('fee');window.scrollTo(0,0);fillFc()}
 function showAdm(id){$('feeView').hidden=true;$('site').hidden=true;$('panelView').hidden=true;$('admView').hidden=false;$('sheet').hidden=true;setBar('adm');const el=id&&$(id);if(el)el.scrollIntoView();else window.scrollTo(0,0)}
@@ -524,7 +555,7 @@ function openSheet(){
  const web=['site','timetable','notices','gallery'].filter(allowed).map(btn).join('');
  const gs=[];if(web)gs.push(['📁 Website',web]);
  gs.push(['📁 Account','<button data-act="pw"><span>🔑</span>Change password</button><button data-act="out"><span>🚪</span>Logout</button>']);
- $('shBody').innerHTML=`<p class="mut" style="margin:0 0 10px">${esc(ME.name||ME.email)} · ${esc(ME.post||ME.access)}</p>${nt}<div class="bigs">${big('students','🎓','Students')}${big('staffhub','👥','Staff')}${big('atthub','✅','Attendance')}${big('mgthub','💰','Management')}${big('examhub','📝','Exams')}${big('resulthub','🏆','Results')}${big('missing','⚠️','Missing info')}${big('cal','🗓️','School Calendar')}</div>`+foldersHTML(gs);
+ $('shBody').innerHTML=`<p class="mut" style="margin:0 0 10px">${esc(ME.name||ME.email)} · ${esc(ME.post||ME.access)}</p>${nt}<div class="bigs">${big('students','🎓','Students')}${big('staffhub','👥','Staff')}${big('atthub','✅','Attendance')}${big('mgthub','💰','Management')}${big('examhub','📝','Exams')}${big('resulthub','🏆','Results')}${big('missing','⚠️','Missing info')}${big('cal','🗓️','School Calendar')}${big('notes','📒','Notes')}</div>`+foldersHTML(gs);
  $('sheet').hidden=false;
 }
 function openExplore(){
@@ -1219,6 +1250,272 @@ function mkEdit(){
   else if(a==='pv'){if(!paperTotal(P)){$('mksm').className='msg';$('mksm').textContent='Pehle kuch sawaal likhein';return}if(await mkSave(false))mkPreview(false)}
  };
 }
+
+/* ---------- Notes (class / subject notes maker) ---------- */
+const NT_OK='p div br span b strong i em u s strike mark h1 h2 h3 blockquote ul ol li table thead tbody tr td th hr sub sup img a font'.split(' ');
+const NT_DROP='script style iframe object embed link meta form input button textarea select svg math noscript template'.split(' ');
+const NT_CLS=['nb','nb-imp','nb-ex','nb-def','nb-qa','todo','nt'];
+const NT_FS={1:'12px',2:'14px',3:'16px',4:'18px',5:'22px',6:'28px',7:'36px'};
+const ntStyle=st=>String(st||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf(':');return [x.slice(0,i).trim().toLowerCase(),x.slice(i+1).trim()]}).filter(([k,v])=>['color','background-color','background','font-size','text-align','font-weight','font-style','text-decoration','text-decoration-line'].includes(k)&&/^[#\w\s(),.%-]+$/.test(v)&&!/url|expression|javascript/i.test(v)).map(([k,v])=>k+':'+v).join(';');
+function noteClean(html){
+ const doc=new DOMParser().parseFromString('<body>'+String(html||'')+'</body>','text/html');
+ const walk=node=>{
+  [...node.childNodes].forEach(ch=>{
+   if(ch.nodeType===3)return;
+   if(ch.nodeType!==1){ch.remove();return}
+   let t=ch.tagName.toLowerCase();
+   if(NT_DROP.includes(t)){ch.remove();return}
+   walk(ch);
+   if(!NT_OK.includes(t)){while(ch.firstChild)node.insertBefore(ch.firstChild,ch);ch.remove();return}
+   let el=ch,st=ch.getAttribute('style')||'';
+   if(t==='font'){const sp=doc.createElement('span');if(ch.getAttribute('color'))st+=';color:'+ch.getAttribute('color');const z=ch.getAttribute('size');if(z&&NT_FS[z])st+=';font-size:'+NT_FS[z];while(ch.firstChild)sp.appendChild(ch.firstChild);ch.replaceWith(sp);el=sp;t='span'}
+   const cls=(el.getAttribute('class')||'').split(/\s+/).filter(c=>NT_CLS.includes(c)).join(' '),keep={};
+   keep.style=ntStyle(st);keep.class=cls;
+   if(t==='li'&&el.getAttribute('data-d')==='1')keep['data-d']='1';
+   if(t==='img'){const s=el.getAttribute('src')||'';if(/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s))keep.src=s;else{el.remove();return}}
+   if(t==='a'){const h=el.getAttribute('href')||'';if(/^(https?:|mailto:|tel:)/i.test(h)){keep.href=h;keep.target='_blank';keep.rel='noopener'}}
+   if(t==='td'||t==='th'){['colspan','rowspan'].forEach(a=>{if(/^\d{1,2}$/.test(el.getAttribute(a)||''))keep[a]=el.getAttribute(a)})}
+   [...el.attributes].map(a=>a.name).forEach(a=>el.removeAttribute(a));
+   Object.keys(keep).forEach(k=>{if(keep[k])el.setAttribute(k,keep[k])});
+  });
+ };
+ walk(doc.body);return doc.body.innerHTML;
+}
+function ntText(html){
+ const d=document.createElement('div');d.innerHTML=noteClean(html);const out=[];
+ const blk=el=>{
+  const t=el.tagName;
+  if(t==='UL'||t==='OL'){[...el.children].forEach((li,i)=>out.push((el.classList.contains('todo')?(li.getAttribute('data-d')==='1'?'[x] ':'[ ] '):t==='OL'?(i+1)+'. ':'• ')+li.innerText.trim()));out.push('');}
+  else if(t==='TABLE'){el.querySelectorAll('tr').forEach(r=>out.push([...r.children].map(c=>c.innerText.trim()).join(' | ')));out.push('')}
+  else if(t==='HR')out.push('--------------------');
+  else{const x=el.innerText.trim();if(x){out.push(/^H[1-3]$/.test(t)?x.toUpperCase():x);out.push('')}}
+ };
+ [...d.childNodes].forEach(ch=>{if(ch.nodeType===3){if(ch.textContent.trim())out.push(ch.textContent.trim())}else blk(ch)});
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+const ntPlain=h=>{const d=document.createElement('div');d.innerHTML=noteClean(h);return d.innerText.replace(/\s+/g,' ').trim()};
+const NT_TPL={
+ blank:['Khali note',''],
+ chapter:['Chapter notes','<h1>Chapter ka naam</h1><div class="nb nb-def"><b>📖 Definition</b><br>Yahan likhein...</div><h2>Mukhya baatein (Key points)</h2><ul><li>Point 1</li><li>Point 2</li><li>Point 3</li></ul><div class="nb nb-ex"><b>💡 Example</b><br>Yahan likhein...</div><div class="nb nb-imp"><b>📌 Important</b><br>Yaad rakhne wali baat...</div><h2>Saaransh (Summary)</h2><p>Yahan likhein...</p>'],
+ qa:['Question - Answer','<h1>Question - Answer</h1><div class="nb nb-qa"><b>❓ Q1.</b> Sawaal likhein<br><b>Ans.</b> Jawab likhein</div><div class="nb nb-qa"><b>❓ Q2.</b> Sawaal likhein<br><b>Ans.</b> Jawab likhein</div><div class="nb nb-qa"><b>❓ Q3.</b> Sawaal likhein<br><b>Ans.</b> Jawab likhein</div>'],
+ revise:['Revision (jaldi yaad)','<h1>Revision Points</h1><ul class="todo"><li>Point 1</li><li>Point 2</li><li>Point 3</li><li>Point 4</li></ul><div class="nb nb-imp"><b>📌 Yaad rakhein</b><br>...</div>'],
+ vocab:['Vocabulary table','<h1>Word Meaning</h1><table class="nt"><tr><th>Word</th><th>Meaning</th><th>Sentence</th></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></table>'],
+ formula:['Formula / Rules sheet','<h1>Formulas / Rules</h1><table class="nt"><tr><th>Naam</th><th>Formula / Rule</th><th>Example</th></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></table>']
+};
+const NT={note:null,timer:null,range:null};
+async function notesHome(){
+ const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';
+ const {data,error}=await sb.from('notes').select('id,class,subject,title,pinned,updated_at').order('updated_at',{ascending:false});
+ if(error){pm.innerHTML=`<p class="msg">${esc(/notes/.test(error.message)?'Pehle v20.sql Run karein (Supabase > SQL Editor).':error.message)}</p>`;return}
+ const rows=data||[],cnt={};rows.forEach(r=>cnt[r.class]=(cnt[r.class]||0)+1);
+ const card=r=>`<div class="stf" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${r.pinned?'📌 ':''}${esc(r.title||'Bina title')}</b><br><small class="mut">${esc(clsEn(r.class||''))} · ${esc(r.subject||'')}</small></div><button data-o="${r.id}">Open</button></div>`;
+ pm.innerHTML=`<div class="afHero"><div><small>Notes</small><b>Notes folder</b><div class="afP"><span>${rows.length}&nbsp;<em>Notes</em></span></div></div><div style="font-size:46px">📒</div></div><input id="nq" placeholder="🔍 Notes khojein (title / subject)" style="width:100%;box-sizing:border-box"><div id="nqr"></div><div id="nhm"><div class="afh">Class folders</div><div class="afcls">${CONFIG.classes.map(c=>`<button data-c="${c}"><b>${classLabel(c)}</b><small>${cnt[c]||0} notes</small></button>`).join('')}</div>${rows.some(r=>r.pinned)?`<div class="afh">📌 Pinned</div>${rows.filter(r=>r.pinned).map(card).join('')}`:''}<div class="afh">Haal ke notes</div>${rows.slice(0,8).map(card).join('')||'<p class="mut">Abhi koi note nahi. Class chunkar naya note banayein.</p>'}</div>`;
+ const open=id=>ntOpen(id,()=>{setView('Notes',()=>openTab('notes'));notesHome()});
+ pm.onclick=e=>{const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]');if(c)notesClass(c.dataset.c);else if(o)open(o.dataset.o)};
+ $('nq').oninput=()=>{const q=$('nq').value.trim().toLowerCase();$('nhm').hidden=!!q;$('nqr').innerHTML=q?(rows.filter(r=>[r.title,r.subject,r.class].some(x=>String(x||'').toLowerCase().includes(q))).map(card).join('')||'<p class="mut">Kuch nahi mila.</p>'):''};
+}
+async function notesClass(cls){
+ setView(classLabel(cls)+' Notes',()=>{setView('Notes',()=>openTab('notes'));notesHome()});
+ const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';
+ const {data,error}=await sb.from('notes').select('id,subject').eq('class',cls);
+ if(error){pm.innerHTML=`<p class="msg">${esc(error.message)}</p>`;return}
+ const cnt={};(data||[]).forEach(r=>cnt[r.subject]=(cnt[r.subject]||0)+1);
+ const list=[...subs(cls)];Object.keys(cnt).forEach(x=>{if(!list.includes(x))list.push(x)});
+ pm.innerHTML=`<div class="afh">${classLabel(cls)} — Subject folders</div><div class="afcls">${list.map(x=>`<button data-s="${esc(x)}"><b>${esc(x)}</b><small>${cnt[x]||0} notes</small></button>`).join('')}</div>`;
+ pm.onclick=e=>{const b=e.target.closest('[data-s]');if(b)notesList(cls,b.dataset.s)};
+}
+async function notesList(cls,subj){
+ setView(subj+' · '+classLabel(cls),()=>notesClass(cls));
+ const pm=$('pmain');pm.innerHTML='<p class="mut">Loading...</p>';
+ const {data,error}=await sb.from('notes').select('id,title,chapter,pinned,shared,by_name,created_by,updated_at').eq('class',cls).eq('subject',subj).order('pinned',{ascending:false}).order('updated_at',{ascending:false});
+ if(error){pm.innerHTML=`<p class="msg">${esc(error.message)}</p>`;return}
+ const rows=data||[];
+ pm.innerHTML=`<div class="mkbar"><button id="nn">➕ Naya note</button>${rows.length?` <button class="g" id="nall">📄 Poore subject ka PDF</button>`:''}</div><div id="ntpl" class="afbox" hidden><b>Kaise shuru karein?</b><div class="mkbar">${Object.keys(NT_TPL).map(k=>`<button class="g" data-t="${k}">${NT_TPL[k][0]}</button>`).join('')}</div></div>${rows.map(r=>`<div class="stf"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${r.pinned?'📌 ':''}${esc(r.title||'Bina title')}</b>${r.shared?' <small>👥</small>':''}<br><small class="mut">${r.chapter?esc(r.chapter)+' · ':''}${fmt(String(r.updated_at).slice(0,10))} · ${esc(r.by_name||'')}</small></div></div><div style="margin-top:8px"><button data-o="${r.id}">Open</button> <button class="g" data-p="${r.id}">📄 PDF</button> <button class="g" data-d="${r.id}">Copy</button></div></div>`).join('')||'<p class="mut">Is subject mein abhi koi note nahi.</p>'}`;
+ const back=()=>notesList(cls,subj);
+ $('nn').onclick=()=>{$('ntpl').hidden=!$('ntpl').hidden};
+ if($('nall'))$('nall').onclick=async()=>{const {data:full,error:e2}=await sb.from('notes').select('*').eq('class',cls).eq('subject',subj).order('created_at');if(e2){alert(e2.message);return}ntPreview(full,{cover:true,back})};
+ pm.onclick=async e=>{
+  const t=e.target.closest('[data-t]'),o=e.target.closest('[data-o]'),p=e.target.closest('[data-p]'),d=e.target.closest('[data-d]');
+  if(t){const k=t.dataset.t;noteEdit({id:null,class:cls,subject:subj,title:k==='blank'?'':NT_TPL[k][0],chapter:'',body:NT_TPL[k][1],pinned:false,shared:false,mine:true},back)}
+  else if(o)ntOpen(o.dataset.o,back);
+  else if(p){const {data:n}=await sb.from('notes').select('*').eq('id',p.dataset.p).maybeSingle();if(n)ntPreview([n],{back})}
+  else if(d){const {data:n,error:e3}=await sb.from('notes').select('*').eq('id',d.dataset.d).maybeSingle();if(e3||!n){alert(e3?e3.message:'Nahi mila');return}const {error:e4}=await sb.from('notes').insert({class:n.class,subject:n.subject,title:(n.title||'')+' (copy)',chapter:n.chapter,body:n.body});if(e4)alert(e4.message);else back()}
+ };
+}
+async function ntOpen(id,back){
+ const {data:n,error}=await sb.from('notes').select('*').eq('id',id).maybeSingle();
+ if(error||!n){alert(error?error.message:'Note nahi mila');return}
+ n.mine=n.created_by===ME.user_id||isAdm();noteEdit(n,back);
+}
+const NT_TB=[
+ [['undo','↶','Undo'],['redo','↷','Redo']],
+ [['blk:H1','H1','Bada heading'],['blk:H2','H2','Heading'],['blk:H3','H3','Chhota heading'],['blk:P','¶','Normal'],['blk:BLOCKQUOTE','❝','Quote']],
+ [['bold','<b>B</b>','Bold'],['italic','<i>I</i>','Italic'],['underline','<u>U</u>','Underline'],['strikeThrough','<s>S</s>','Kata hua']],
+ [['hl','🖍','Highlight'],['col','<b style="color:#D32F2F">A</b>','Text ka rang'],['sz','Aa','Akshar ka size']],
+ [['justifyLeft','⬅','Left'],['justifyCenter','↔','Beech mein'],['justifyRight','➡','Right'],['justifyFull','☰','Justify']],
+ [['insertUnorderedList','•','Bullets'],['insertOrderedList','1.','Numbers'],['todo','☑','Checklist'],['outdent','⇤','Peeche'],['indent','⇥','Aage']],
+ [['box','📦','Boxes (Important / Example)'],['tbl','▦','Table'],['hr','―','Line'],['sym','Ω','Symbols'],['img','🖼','Photo'],['link','🔗','Link'],['date','📅','Aaj ki date']],
+ [['find','🔎','Dhundhein / Badlein'],['voice','🎤','Bolkar likhein'],['clr','⌫','Formatting hatayein']]
+];
+const NT_SYM='→ ← ↑ ↓ ✓ ✗ ★ ☆ • ° ² ³ √ π ± × ÷ ≠ ≤ ≥ ≈ ½ ¼ ¾ ∞ ∑ ∆ θ α β ₹ $ € © ® ™ § ¶ ✔ ✘ ☑ ☐ ❤ ☀ ☁ ⚡ ✿ ♪ ☺ ① ② ③ ④ ⑤ ⓐ ⓑ ⓒ ⓓ'.split(' ');
+function noteEdit(n,back){
+ NT.note=n;NT.dirty=false;document.onselectionchange=()=>{const e=$('ned');if(e&&document.activeElement===e){const s=getSelection();if(s.rangeCount&&e.contains(s.anchorNode))NT.range=s.getRangeAt(0).cloneRange()}};const ro=!n.mine,pm=$('pmain');
+ setView(n.title||'Naya note',async()=>{await ntSave(true);back()});
+ pm.onclick=null;
+ const sOpts=cls=>{const l=subs(cls);if(n.subject&&!l.includes(n.subject)&&n.class===cls)l.push(n.subject);return l.map(x=>`<option ${x===n.subject?'selected':''}>${esc(x)}</option>`).join('')};
+ pm.innerHTML=`${ro?'<p class="mut">👁 Sirf dekh sakte hain (dusre teacher ka shared note)</p>':''}<div class="afbox" style="margin-bottom:10px"><input id="nt" placeholder="Note ka title (jaise: Chapter 3 - Plants)" value="${esc(n.title||'')}" ${ro?'disabled':''} style="width:100%;box-sizing:border-box"><div class="f"><label>Class<select id="nc" ${ro?'disabled':''}>${CONFIG.classes.map(c=>`<option value="${c}" ${c===n.class?'selected':''}>${classLabel(c)}</option>`).join('')}</select></label><label>Subject<select id="ns" ${ro?'disabled':''}>${sOpts(n.class)}</select></label><label>Chapter / topic (optional)<input id="nch" value="${esc(n.chapter||'')}" ${ro?'disabled':''}></label></div>${ro?'':`<div class="mkbar"><label class="mkck"><input type="checkbox" id="npin" ${n.pinned?'checked':''}> 📌 Pin</label><label class="mkck"><input type="checkbox" id="nsh" ${n.shared?'checked':''}> 👥 Dusre teachers ko dikhayein</label></div>`}</div>
+ ${ro?'':`<div class="nttb" id="nttb">${NT_TB.map(g=>`<span class="ntg">${g.map(b=>`<button type="button" data-k="${b[0]}" title="${b[2]}">${b[1]}</button>`).join('')}</span>`).join('')}</div><div id="ntpop" class="ntpop" hidden></div><div id="ntctx" class="ntpop" hidden></div>`}
+ <div id="ned" class="ntEd nbody" contenteditable="${ro?'false':'true'}" spellcheck="true">${noteClean(n.body)}</div>
+ <div class="ntbar"><span id="nst" class="mut"></span><span id="nwc" class="mut"></span></div>
+ <div class="mkbar"><button id="npdf">📄 PDF banayein</button> <button class="g" id="ntxt">⬇ TXT</button> <button class="g" id="ncp">📋 Text copy</button> ${ro?'<button class="g" id="nmine">Apne notes mein copy karein</button>':'<button class="g" id="nsv">Save</button> <button class="r" id="ndel">Delete</button>'}</div><input type="file" id="nimg" accept="image/*" hidden>`;
+ const ed=$('ned'),stat=t=>{const s=$('nst');if(s)s.textContent=t};
+ const words=()=>{const t=ed.innerText.trim();$('nwc').textContent=(t?t.split(/\s+/).length:0)+' words · '+t.length+' akshar'};words();
+ const pushState=()=>{window.history.replaceState(null,'')};
+ // ---- text tools ----
+ const keep=()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))NT.range=s.getRangeAt(0).cloneRange()};
+ const restore=()=>{ed.focus();if(NT.range){const s=getSelection();s.removeAllRanges();s.addRange(NT.range)}};
+ const ex=(c,v)=>{restore();document.execCommand('styleWithCSS',false,true);document.execCommand(c,false,v||null);keep();ed.dispatchEvent(new Event('input'))};
+ const html=h=>{restore();document.execCommand('insertHTML',false,h);keep();ed.dispatchEvent(new Event('input'))};
+ const cell=()=>{const s=getSelection();let x=s.anchorNode;if(x&&x.nodeType===3)x=x.parentNode;return x&&x.closest?x.closest('td,th'):null};
+ const swatch=(arr,fn)=>arr.map(c=>`<button type="button" class="ntsw" data-v="${c}" style="background:${c==='none'?'#fff':c}">${c==='none'?'✕':''}</button>`).join('');
+ const pop=(h,wire)=>{const p=$('ntpop');p.innerHTML=h;p.hidden=false;if(wire)wire(p)};
+ const closePop=()=>{const p=$('ntpop');if(p)p.hidden=true};
+ const tools={
+  hl:()=>pop(`<b>Highlight</b><div class="ntsws">${swatch(['#FFF59D','#C8E6C9','#F8BBD0','#BBDEFB','#FFE0B2','none'])}</div>`,p=>p.onclick=e=>{const v=e.target.dataset.v;if(v){ex('hiliteColor',v==='none'?'transparent':v);closePop()}}),
+  col:()=>pop(`<b>Text ka rang</b><div class="ntsws">${swatch(['#000000','#D32F2F','#1565C0','#2E7D32','#EF6C00','#6A1B9A','#795548'])}</div>`,p=>p.onclick=e=>{const v=e.target.dataset.v;if(v){ex('foreColor',v);closePop()}}),
+  sz:()=>pop(`<b>Akshar ka size</b><div class="mkbar">${[['2','Chhota'],['3','Normal'],['4','Bada'],['5','Aur bada'],['6','Heading jaisa']].map(x=>`<button type="button" class="g" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`,p=>p.onclick=e=>{const v=e.target.dataset.v;if(v){ex('fontSize',v);closePop()}}),
+  box:()=>pop(`<b>Boxes</b><div class="mkbar">${[['imp','📌 Important'],['ex','💡 Example'],['def','📖 Definition'],['qa','❓ Q / A']].map(x=>`<button type="button" class="g" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`,p=>p.onclick=e=>{const v=e.target.dataset.v;if(!v)return;const L={imp:'📌 Important',ex:'💡 Example',def:'📖 Definition',qa:'❓ Q / A'}[v];html(`<div class="nb nb-${v}"><b>${L}</b><br>Yahan likhein...</div><p><br></p>`);closePop()}),
+  tbl:()=>pop(`<b>Table</b><div class="f"><label>Rows<input id="tr" type="number" min="1" max="30" value="3"></label><label>Columns<input id="tc" type="number" min="1" max="8" value="3"></label></div><div class="mkbar"><button type="button" id="tgo">Table daalein</button></div><div class="mkbar"><button type="button" class="g" data-a="ar">+ Row</button><button type="button" class="g" data-a="ac">+ Column</button><button type="button" class="g" data-a="dr">− Row</button><button type="button" class="g" data-a="dc">− Column</button><button type="button" class="r" data-a="dt">Table hatayein</button></div>`,p=>{
+   p.querySelector('#tgo').onclick=()=>{const r=+$('tr').value||3,c=+$('tc').value||3;let t='<table class="nt">';for(let i=0;i<r;i++){t+='<tr>'+[...Array(c)].map(()=>i===0?'<th><br></th>':'<td><br></td>').join('')+'</tr>'}html(t+'</table><p><br></p>');closePop()};
+   p.onclick=e=>{const a=e.target.dataset.a;if(!a)return;const td=cell();if(!td){alert('Pehle table ke andar kisi cell mein dabayein');return}const tr=td.parentNode,tb=td.closest('table'),idx=[...tr.children].indexOf(td);
+    if(a==='ar'){const nr=tr.cloneNode(true);[...nr.children].forEach(c=>c.innerHTML='<br>');tr.after(nr)}
+    else if(a==='ac'){tb.querySelectorAll('tr').forEach(r=>{const c=document.createElement(r.children[idx]&&r.children[idx].tagName==='TH'?'th':'td');c.innerHTML='<br>';r.children[idx].after(c)})}
+    else if(a==='dr'){if(tb.querySelectorAll('tr').length>1)tr.remove()}
+    else if(a==='dc'){if(tr.children.length>1)tb.querySelectorAll('tr').forEach(r=>r.children[idx]&&r.children[idx].remove())}
+    else if(a==='dt'){tb.remove()}
+    ed.dispatchEvent(new Event('input'))}}),
+  sym:()=>pop(`<b>Symbols</b><div class="ntsym">${NT_SYM.map(x=>`<button type="button" data-v="${x}">${x}</button>`).join('')}</div>`,p=>p.onclick=e=>{const v=e.target.dataset.v;if(v)ex('insertText',v)}),
+  find:()=>pop(`<b>Dhundhein / Badlein</b><div class="f"><label>Dhundhein<input id="fd"></label><label>Isse badlein<input id="fr"></label></div><div class="mkbar"><button type="button" id="fn" class="g">Agla dhundhein</button><button type="button" id="fa">Sab badlein</button><span id="fm" class="mut"></span></div>`,p=>{
+   p.querySelector('#fn').onclick=()=>{const q=$('fd').value;if(q&&window.find){ed.focus();window.find(q,false,false,true)}};
+   p.querySelector('#fa').onclick=()=>{const q=$('fd').value,r=$('fr').value;if(!q)return;let n=0;const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');L.forEach(t=>{if(re.test(t.nodeValue)){re.lastIndex=0;t.nodeValue=t.nodeValue.replace(re,()=>{n++;return r})}});$('fm').textContent=n+' jagah badla';ed.dispatchEvent(new Event('input'))}}),
+ };
+ if(!ro){
+  $('nttb').onmousedown=e=>{if(!e.target.closest('input,select'))e.preventDefault()};
+  $('nttb').onclick=e=>{
+   const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;closePop();
+   if(tools[k])return tools[k]();
+   if(k.startsWith('blk:'))ex('formatBlock',k.slice(4));
+   else if(k==='todo'){ex('insertUnorderedList');const s=getSelection();let x=s.anchorNode;if(x&&x.nodeType===3)x=x.parentNode;const ul=x&&x.closest&&x.closest('ul');if(ul)ul.classList.toggle('todo')}
+   else if(k==='hr')html('<hr><p><br></p>');
+   else if(k==='date')ex('insertText',new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}));
+   else if(k==='link'){const u=prompt('Link (https://...)');if(u&&/^https?:\/\//i.test(u))ex('createLink',u)}
+   else if(k==='img'){keep();$('nimg').click()}
+   else if(k==='clr'){ex('removeFormat');ex('formatBlock','P')}
+   else if(k==='voice')ntVoice(b,ed,ex);
+   else ex(k);
+  };
+  $('nimg').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=await ntImg(f);if(url)html(`<img src="${url}" alt=""><p><br></p>`);e.target.value=''};
+ }
+ // ---- saving ----
+ const val=()=>{const x=NT.note;x.title=$('nt').value.trim();x.class=$('nc').value;x.subject=$('ns').value;x.chapter=$('nch').value.trim();if($('npin')){x.pinned=$('npin').checked;x.shared=$('nsh').checked}x.body=noteClean(ed.innerHTML)};
+ const later=()=>{if(ro)return;NT.dirty=true;stat('Likh rahe hain...');clearTimeout(NT.timer);NT.timer=setTimeout(()=>ntSave(true),1500)};
+ ed.oninput=()=>{words();later()};
+ ed.onkeyup=ed.onmouseup=()=>{keep();const c=$('ntctx');if(c&&!ro){const td=cell();c.hidden=!td;if(td)c.innerHTML='<small>Table: </small><button type="button" class="g" data-a="ar">+Row</button><button type="button" class="g" data-a="ac">+Col</button><button type="button" class="g" data-a="dr">−Row</button><button type="button" class="g" data-a="dc">−Col</button>'}};
+ if($('ntctx'))$('ntctx').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const td=cell();if(!td)return;const tr=td.parentNode,tb=td.closest('table'),idx=[...tr.children].indexOf(td);
+  if(a==='ar'){const nr=tr.cloneNode(true);[...nr.children].forEach(c=>c.innerHTML='<br>');tr.after(nr)}else if(a==='ac'){tb.querySelectorAll('tr').forEach(r=>{const c=document.createElement(r.children[idx]&&r.children[idx].tagName==='TH'?'th':'td');c.innerHTML='<br>';r.children[idx].after(c)})}else if(a==='dr'){if(tb.querySelectorAll('tr').length>1)tr.remove()}else if(a==='dc'){if(tr.children.length>1)tb.querySelectorAll('tr').forEach(r=>r.children[idx]&&r.children[idx].remove())}
+  ed.dispatchEvent(new Event('input'))};
+ ed.onclick=e=>{const li=e.target.closest&&e.target.closest('ul.todo>li');if(li&&!ro){const r=li.getBoundingClientRect();if(e.clientX-r.left<30){li.getAttribute('data-d')==='1'?li.removeAttribute('data-d'):li.setAttribute('data-d','1');later()}}};
+ ['nt','nc','ns','nch','npin','nsh'].forEach(i=>{const el=$(i);if(el)el.onchange=el.oninput=()=>{if(i==='nc'){const l=subs($('nc').value);$('ns').innerHTML=l.map(x=>`<option>${esc(x)}</option>`).join('')}later()}});
+ const doSave=()=>ntSave(false);
+ if($('nsv'))$('nsv').onclick=async()=>{NT.dirty=true;const ok=await doSave();stat(ok?'Save ho gaya ✓':'')};
+ if($('ndel'))$('ndel').onclick=async()=>{if(!confirm('Ye note hamesha ke liye hata dein?'))return;clearTimeout(NT.timer);if(NT.note.id){const {error}=await sb.from('notes').delete().eq('id',NT.note.id);if(error){alert(error.message);return}}back()};
+ if($('nmine'))$('nmine').onclick=async()=>{const x=NT.note;const {error}=await sb.from('notes').insert({class:x.class,subject:x.subject,title:(x.title||'')+' (copy)',chapter:x.chapter,body:x.body});if(error)alert(error.message);else{alert('Apne notes mein copy ho gaya');back()}};
+ $('npdf').onclick=async()=>{if(!ro){val();NT.dirty=true;await ntSave(true)}ntPreview([Object.assign({},NT.note,{body:noteClean(ed.innerHTML)})],{back:()=>noteEdit(NT.note,back)})};
+ $('ntxt').onclick=()=>{const x=ro?NT.note:(val(),NT.note),t=(x.title?x.title.toUpperCase()+'\n\n':'')+ntText(ed.innerHTML);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));a.download=String(x.title||'note').replace(/[^\w\u0900-\u097F -]+/g,'').trim().replace(/\s+/g,'-')+'.txt';document.body.appendChild(a);a.click();a.remove()};
+ $('ncp').onclick=async()=>{const t=ntText(ed.innerHTML);try{await navigator.clipboard.writeText(t);stat('Text copy ho gaya ✓')}catch(e){stat('Copy nahi ho paya')}};
+}
+async function ntSave(quiet){
+ const x=NT.note;if(!x||!x.mine)return true;
+ if(!$('nt')||!$('ned'))return true;
+ x.title=$('nt').value.trim();x.class=$('nc').value;x.subject=$('ns').value;x.chapter=$('nch').value.trim();if($('npin')){x.pinned=$('npin').checked;x.shared=$('nsh').checked}x.body=noteClean($('ned').innerHTML);
+ if(!x.id&&(!NT.dirty||(!x.title&&!ntPlain(x.body))))return true;
+ if(!x.title)x.title='Bina title';
+ const row={class:x.class,subject:x.subject,title:x.title,chapter:x.chapter||null,body:x.body,pinned:!!x.pinned,shared:!!x.shared};
+ const r=x.id?await sb.from('notes').update(row).eq('id',x.id).select('id').maybeSingle():await sb.from('notes').insert(row).select('id').maybeSingle();
+ if(r.error){if(!quiet)alert(r.error.message);const s=$('nst');if(s)s.textContent='Save nahi hua';return false}
+ if(r.data&&!x.id)x.id=r.data.id;
+ const s=$('nst');if(s)s.textContent='Save ho gaya ✓ '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+ return true;
+}
+function ntVoice(btn,ed,ex){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Is browser mein bolkar likhna available nahi hai (Chrome use karein)');return}
+ if(NT.rec){NT.rec.stop();NT.rec=null;btn.classList.remove('on');return}
+ const r=new SR();r.lang=confirm('Hindi mein bolenge? OK = Hindi, Cancel = English')?'hi-IN':'en-IN';r.continuous=true;r.interimResults=false;
+ r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)ex('insertText',e.results[i][0].transcript+' ')};
+ r.onend=()=>{if(NT.rec===r){NT.rec=null;btn.classList.remove('on')}};r.onerror=()=>{NT.rec=null;btn.classList.remove('on')};
+ NT.rec=r;btn.classList.add('on');r.start();
+}
+function ntImg(file){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const W=Math.min(900,im.width),h=Math.round(im.height*W/im.width),c=document.createElement('canvas');c.width=W;c.height=h;c.getContext('2d').drawImage(im,0,0,W,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=u})}
+/* ----- notes -> A4 pages (PDF / print) ----- */
+function ntBlocks(html){
+ const d=document.createElement('div');d.innerHTML=noteClean(html);const out=[];
+ [...d.childNodes].forEach(ch=>{
+  if(ch.nodeType===3){if(ch.textContent.trim())out.push({h:'<div>'+esc(ch.textContent)+'</div>'});return}
+  const t=ch.tagName;
+  if(t==='UL'||t==='OL'){const lis=[...ch.children],st=+ch.getAttribute('start')||1;lis.forEach((li,i)=>{const w=ch.cloneNode(false);if(t==='OL')w.setAttribute('start',st+i);w.appendChild(li.cloneNode(true));out.push({h:w.outerHTML})})}
+  else if(t==='TABLE'){const rows=[...ch.querySelectorAll('tr')];for(let i=0;i<rows.length;i+=6){const w=ch.cloneNode(false),tb=document.createElement('tbody');rows.slice(i,i+6).forEach(r=>tb.appendChild(r.cloneNode(true)));w.appendChild(tb);out.push({h:w.outerHTML})}}
+  else out.push({h:ch.outerHTML});
+ });
+ return out;
+}
+function ntPack(B,hs,MAXH){
+ const pages=[[]];let used=0;
+ B.forEach((b,i)=>{let need=hs[i];if(b.keep&&B[i+1])need+=hs[i+1];
+  if(pages[pages.length-1].length&&(b.brk||used+need>MAXH)){pages.push([]);used=0}
+  pages[pages.length-1].push(b.h);used+=hs[i]});
+ return pages;
+}
+async function ntPages(notes,o){
+ try{await document.fonts.load('700 16px "Plus Jakarta Sans"');await document.fonts.load('700 16px "Noto Sans Devanagari"')}catch(e){}
+ const sn=esc(v('school_name')),B=[];
+ if(o.cover&&notes.length>1)B.push({h:`<div class="ntCv"><img src="logo.png" alt="" onerror="this.style.display='none'"><div class="ntCs">${sn}</div><div class="ntCk">NOTES</div><div class="ntCm">${esc(clsEn(notes[0].class))} · ${esc(notes[0].subject)}</div><div class="ntCn">${notes.length} chapters / notes</div><ol class="ntCl">${notes.map(n=>`<li>${esc(n.title||'')}</li>`).join('')}</ol></div>`});
+ notes.forEach(n=>{
+  B.push({brk:!!B.length,keep:1,h:`<div class="ntH"><span class="ntHs"><img src="logo.png" alt="" onerror="this.style.display='none'">${sn}</span><span class="ntHm">${esc(clsEn(n.class))} · ${esc(n.subject)}</span></div><h1 class="ntT">${esc(n.title||'')}</h1>${n.chapter?`<div class="ntCh">${esc(n.chapter)}</div>`:''}`});
+  ntBlocks(n.body).forEach(b=>B.push(b));
+ });
+ const wrap=h=>`<div class="qpB nbody" style="font-size:${o.fs||16}px">${h}</div>`;
+ const m=document.createElement('div');m.className='qp';m.style.cssText='position:fixed;left:-9999px;top:0;width:700px;visibility:hidden';
+ m.innerHTML=B.map(b=>wrap(b.h)).join('');document.body.appendChild(m);
+ await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,120)));
+ const hs=[...m.children].map(e=>e.offsetHeight);m.remove();
+ const pages=ntPack(B,hs,1000),n=pages.length;
+ return pages.map((arr,i)=>`<div class="qpPage qp th-${o.theme||'classic'}"><div class="qpFrame">${arr.map(wrap).join('')}</div><div class="qpFt"><span>${sn}</span><span>Page ${i+1}/${n}</span><span></span></div></div>`);
+}
+async function htmlPagesPdf(pages,msg){
+ await loadH2C();await loadJsPdf();
+ const host=document.createElement('div');host.className='qpHost';host.style.cssText='position:fixed;left:-10000px;top:0';host.innerHTML=pages.join('');document.body.appendChild(host);
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),els=[...host.querySelectorAll('.qpPage')];
+ try{await new Promise(r=>setTimeout(r,150));
+  for(let i=0;i<els.length;i++){if(msg)msg.textContent=`PDF ban rahi hai (${i+1}/${els.length})...`;const cv=await html2canvas(els[i],{scale:2,useCORS:true,backgroundColor:'#fff'});if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.94),'JPEG',0,0,210,297)}
+ }finally{host.remove()}
+ return doc;
+}
+async function ntPreview(notes,o){
+ o=Object.assign({theme:'classic',fs:16},o||{});
+ setView(notes.length>1?'Subject Notes PDF':(notes[0].title||'Note PDF'),o.back||(()=>notesHome()));
+ const pm=$('pmain');pm.innerHTML='<p class="mut">Pages ban rahe hain...</p>';
+ const pages=await ntPages(notes,o),W=Math.min(window.innerWidth-32,794),sc=W/794;
+ pm.innerHTML=`<div class="mkbar" style="position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0"><button id="npp">⬇ PDF</button> <button class="g" id="npr">🖨 Print</button> <button class="g" id="nps">📤 Share</button> <button class="g" id="npt">⬇ TXT</button></div><div class="f"><label>Rang<select id="npth">${[['classic','Classic'],['blue','Royal blue'],['green','Green'],['maroon','Maroon']].map(x=>`<option value="${x[0]}" ${o.theme===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label><label>Akshar ka size<select id="npfs">${[[14,'Chhota'],[16,'Normal'],[18,'Bada']].map(x=>`<option value="${x[0]}" ${+o.fs===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>${notes.length>1?`<label class="mkck"><input type="checkbox" id="npcv" ${o.cover?'checked':''}> Cover page</label>`:''}</div><p class="mut" id="npm" style="margin:4px 0"></p><div>${pages.map(h=>`<div class="qpWrap" style="width:${794*sc}px;height:${1123*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:794px">${h}</div></div>`).join('')}</div>`;
+ const msg=$('npm'),nm=notes.length>1?(notes[0].subject+'-'+clsEn(notes[0].class)+'-notes'):(notes[0].title||'note');
+ const fname=String(nm).replace(/[^\w\u0900-\u097F -]+/g,'').trim().replace(/\s+/g,'-')||'notes';
+ const run=async fn=>{try{await fn()}catch(e){msg.className='msg';msg.textContent=e.message}};
+ ['npth','npfs','npcv'].forEach(i=>{const el=$(i);if(el)el.onchange=()=>{o.theme=$('npth').value;o.fs=+$('npfs').value;if($('npcv'))o.cover=$('npcv').checked;ntPreview(notes,o)}});
+ $('npp').onclick=()=>run(async()=>{const d=await htmlPagesPdf(pages,msg);d.save(fname+'.pdf');msg.textContent=''});
+ $('nps').onclick=()=>run(async()=>{const d=await htmlPagesPdf(pages,msg);const f=new File([d.output('blob')],fname+'.pdf',{type:'application/pdf'});msg.textContent='';if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:fname});else d.save(fname+'.pdf')});
+ $('npr').onclick=()=>{let h=document.getElementById('mkPrint');if(h)h.remove();h=document.createElement('div');h.id='mkPrint';h.innerHTML=pages.join('');document.body.appendChild(h);document.body.classList.add('mkprinting');const done=()=>{document.body.classList.remove('mkprinting');h.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),150)};
+ $('npt').onclick=()=>{const t=notes.map(n=>(n.title?n.title.toUpperCase()+'\n':'')+ntText(n.body)).join('\n\n==============================\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));a.download=fname+'.txt';document.body.appendChild(a);a.click();a.remove()};
+}
+
 
 function examHub(){
  const t=(k,ic,l)=>`<button data-hk="${k}"><span>${ic}</span>${l}</button>`;
