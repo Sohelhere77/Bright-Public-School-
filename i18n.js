@@ -499,6 +499,10 @@ window.I18N={
 "Is subject mein bachhe ke baare mein khaas baatein (kamzori, khoobi, aage kya karna hai)":["इस विषय में बच्चे के बारे में ख़ास बातें (कमज़ोरी, ख़ूबी, आगे क्या करना है)","Key points about the child in this subject (weak areas, strengths, next steps)"],
 "Note save karein":["नोट सेव करें","Save note"],"Note save ho gaya ✓":["नोट सेव हो गया ✓","Note saved ✓"],"Entry ka note":["एंट्री का नोट","Entry note"],"Aaj ki padhai ke baare mein":["आज की पढ़ाई के बारे में","About today's study"],
 "Entry add karein":["एंट्री जोड़ें","Add entry"],"Is subject ki abhi koi entry nahi.":["इस विषय की अभी कोई एंट्री नहीं।","No entries for this subject yet."],"Pehle v21.sql Run karein (Supabase > SQL Editor).":["पहले v21.sql Run करें (Supabase > SQL Editor)।","Run v21.sql first (Supabase > SQL Editor)."],
+/* v26: staff password */
+"👁 Password dekhein":["👁 पासवर्ड देखें","👁 View password"],"📋 Login copy karein":["📋 लॉगिन कॉपी करें","📋 Copy login"],"🎲 Naya password banayein":["🎲 नया पासवर्ड बनाएँ","🎲 Generate new password"],
+"Staff ban gaya. Ye login details staff ko bhej dein.":["स्टाफ बन गया। ये लॉगिन विवरण स्टाफ को भेज दें।","Staff created. Send these login details to the staff."],"Naya password set ho gaya.":["नया पासवर्ड सेट हो गया।","New password set."],
+"Naya password set ho gaya. Purana password ab kaam nahi karega.":["नया पासवर्ड सेट हो गया। पुराना पासवर्ड अब काम नहीं करेगा।","New password set. The old password no longer works."],"Copy ho gaya ✓":["कॉपी हो गया ✓","Copied ✓"],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]

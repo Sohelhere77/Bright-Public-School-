@@ -630,6 +630,24 @@ async function permView(uid){
  };
  $('pmr').onclick=async()=>{if(!confirm('Is staff ki saari permissions normal par wapas karein?'))return;const {error:er}=await sb.from('staff').update({perms:{}}).eq('user_id',uid);if(er)alert(er.message);else permView(uid)};
 }
+const pwRandom=()=>{const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>c[x%c.length]).join('')};
+function pwShow(o){
+ const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+ const txt=()=>`${v('school_name')} - Staff Login\nSite: ${location.origin}\nGmail: ${o.email}\nPassword: ${o.pw}`;
+ const draw=()=>{
+  ov.innerHTML=`<div class="stf" style="background:var(--surface);max-width:430px;width:100%;margin:0"><b>🔑 ${esc(o.name||'')}</b><p style="margin:8px 0 2px">Gmail: <b>${esc(o.email)}</b></p><p style="margin:2px 0 8px">Password: ${o.pw?`<b style="font-family:monospace;font-size:20px;letter-spacing:.04em;user-select:all">${esc(o.pw)}</b>`:'<b>—</b>'}</p>${o.note?`<p class="mut" style="margin:4px 0"><small>${esc(o.note)}</small></p>`:''}<div class="mkbar">${o.pw?'<button id="pwc">📋 Login copy karein</button> ':''}${o.uid?'<button class="g" id="pwn">🎲 Naya password banayein</button> ':''}<button class="g" id="pwx">Band</button></div><span id="pwm" class="msg"></span></div>`;
+  $('pwx').onclick=()=>ov.remove();
+  if($('pwc'))$('pwc').onclick=async()=>{try{await navigator.clipboard.writeText(txt());$('pwm').className='ok';$('pwm').textContent='Copy ho gaya ✓'}catch(e){$('pwm').textContent='Copy nahi ho paya'}};
+  if($('pwn'))$('pwn').onclick=async()=>{const np=pwRandom();$('pwm').className='mut';$('pwm').textContent='Please wait...';try{await fn({action:'update',user_id:o.uid,password:np});o.pw=np;o.note='Naya password set ho gaya. Purana password ab kaam nahi karega.';draw()}catch(x){$('pwm').className='msg';$('pwm').textContent=x.message}};
+ };
+ ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.appendChild(ov);draw();
+}
+async function pwReveal(uid,name,email){
+ try{
+  const r=await fn({action:'reveal',user_id:uid});
+  pwShow({uid,name,email,pw:r.password,note:r.password?'Aakhri baar panel se set hua: '+fmt(String(r.updated_at).slice(0,10))+'. Agar staff ne baad mein khud badla ho to ye kaam nahi karega.':'Is staff ka password panel se set nahi hua tha (ya purana hai), isliye dikh nahi sakta - Supabase password chhupa kar rakhta hai. Neeche se naya password banayein.'});
+ }catch(x){alert(/Unknown action/i.test(x.message)?'Edge Function purana hai. Supabase mein staff-admin ka naya code (staff-admin.ts) paste karke Deploy karein.':x.message)}
+}
 async function staffTab(){
  const isDevel=ME.access==='developer',isOwner=isDevel||ME.access==='owner';
  $('pmain').innerHTML=`<h3>Naya staff add karein</h3><div class="f"><label>Name<input id="sn"></label><label>Post<select id="sp">${POSTS.map(p=>`<option value="${p}">${p}</option>`).join('')}</select></label><label>Gmail<input id="se" type="email"></label><label>Access<select id="sx">${accOpts('staff',isOwner,isDevel)}</select></label>${isOwner?`<label>Management: Student fees<select id="sfa">${lvOpts('none')}</select></label><label>Management: Salary<select id="ssa">${lvOpts('none')}</select></label>`:''}<label>Temporary password (8+ akshar)<input id="spw"></label></div><button id="sadd">Add staff</button> <span id="e"></span><h3>Staff list</h3><div id="sl">Loading...</div>`;
@@ -639,9 +657,10 @@ async function staffTab(){
   $('e').className='msg';$('e').textContent='Please wait...';
   try{
    const email=$('se').value.trim().toLowerCase();
-   await fn({action:'create',name:$('sn').value.trim(),post:$('sp').value,email,access:$('sx').value,password:$('spw').value});
+   const pwC=$('spw').value,nmC=$('sn').value.trim();
+   await fn({action:'create',name:nmC,post:$('sp').value,email,access:$('sx').value,password:pwC});
    if(isOwner){const {error}=await sb.from('staff').update({fees_access:$('sfa').value,salary_access:$('ssa').value}).eq('email',email);if(error)throw error}
-   staffTab();
+   staffTab();pwShow({name:nmC,email,pw:pwC,note:'Staff ban gaya. Ye login details staff ko bhej dein.'});
   }catch(x){$('e').textContent=x.message}
  };
  const {data,error}=await sb.from('staff').select('*');
@@ -652,7 +671,7 @@ async function staffTab(){
   const can=r.user_id!==ME.user_id&&r.access!=='developer'&&(r.access!=='owner'||isDevel)&&(isOwner||r.access!=='admin');
   const full=r.access==='owner'||r.access==='developer';
   const pc=(f,a)=>full?'Full':(isOwner?`<select ${a}="${r.user_id}">${lvOpts(r[f])}</select>`:esc(LV[r[f]]||''));
-  return `<div class="stf"><div><b>${esc(r.name)}</b> <small class="mut">${esc(r.post)}</small><br><small class="mut">${esc(r.email)}</small></div><div class="f" style="margin-top:8px"><label>Access${can?`<select data-a="${r.user_id}">${accOpts(r.access,isOwner,isDevel)}</select>`:`<div style="margin-top:4px;font-weight:700;color:var(--ink)">${esc(r.access)}</div>`}</label><label>Fees<div style="margin-top:4px;color:var(--ink)">${pc('fees_access','data-fa')}</div></label><label>Salary<div style="margin-top:4px;color:var(--ink)">${pc('salary_access','data-sa')}</div></label></div>${can?`<div style="margin-top:6px"><button data-pw="${r.user_id}">Password</button> <button class="r" data-rm="${r.user_id}">Remove</button>${isOwner&&!full?` <button class="g" data-pm="${r.user_id}">Permissions</button> <button class="g" data-ow="${r.user_id}">Make Owner</button>`:''}</div>`:''}</div>`}).join('');
+  return `<div class="stf"><div><b>${esc(r.name)}</b> <small class="mut">${esc(r.post)}</small><br><small class="mut">${esc(r.email)}</small></div><div class="f" style="margin-top:8px"><label>Access${can?`<select data-a="${r.user_id}">${accOpts(r.access,isOwner,isDevel)}</select>`:`<div style="margin-top:4px;font-weight:700;color:var(--ink)">${esc(r.access)}</div>`}</label><label>Fees<div style="margin-top:4px;color:var(--ink)">${pc('fees_access','data-fa')}</div></label><label>Salary<div style="margin-top:4px;color:var(--ink)">${pc('salary_access','data-sa')}</div></label></div>${can?`<div style="margin-top:6px"><button data-pw="${r.user_id}">Password</button>${isDevel?` <button class="g" data-sp="${r.user_id}">👁 Password dekhein</button>`:''} <button class="r" data-rm="${r.user_id}">Remove</button>${isOwner&&!full?` <button class="g" data-pm="${r.user_id}">Permissions</button> <button class="g" data-ow="${r.user_id}">Make Owner</button>`:''}</div>`:''}</div>`}).join('');
  const run=async f=>{try{await f();staffTab()}catch(x){alert(x.message)}};
  $('sl').onchange=e=>{const d=e.target.dataset;
   if(d.a)run(()=>fn({action:'update',user_id:d.a,access:e.target.value}));
@@ -660,7 +679,8 @@ async function staffTab(){
  };
  $('sl').onclick=e=>{const d=e.target.dataset;
   if(d.pm){permView(d.pm);return}
-  if(d.pw){const p=prompt('Is staff ka naya password (8+ akshar)');if(p)run(()=>fn({action:'update',user_id:d.pw,password:p}))}
+  if(d.pw){const r0=data.find(x=>x.user_id===d.pw)||{};let p=prompt('Is staff ka naya password (8+ akshar).\nKhali chhodein to apne aap bana dunga.');if(p===null)return;if(p==='')p=pwRandom();run(async()=>{await fn({action:'update',user_id:d.pw,password:p});pwShow({uid:d.pw,name:r0.name,email:r0.email,pw:p,note:'Naya password set ho gaya.'})})}
+  else if(d.sp){const r0=data.find(x=>x.user_id===d.sp)||{};pwReveal(d.sp,r0.name,r0.email)}
   else if(d.rm){if(confirm('Is staff ka login hamesha ke liye hata dein?'))run(()=>fn({action:'remove',user_id:d.rm}))}
   else if(d.ow){if(confirm(isDevel?'Ye staff Owner ban jayega. Pakka?':'Ye staff Owner ban jayega aur aap Admin ban jayenge. Pakka?'))run(async()=>{await fn({action:'make_owner',user_id:d.ow});if(!isDevel)location.reload()})}
  };

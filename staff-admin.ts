@@ -9,6 +9,26 @@ const json = (o: unknown) =>
   new Response(JSON.stringify(o), { status: 200, headers: { ...cors, "Content-Type": "application/json" } });
 const lc = (s: unknown) => String(s || "").trim().toLowerCase();
 
+// ---- password ko encrypt karke rakhna (sirf Developer "reveal" se dekh sakta hai) ----
+// Chahein to Supabase > Edge Functions > Secrets mein PW_KEY (koi lamba random text) daal dein; na ho to service key se bana leta hai.
+const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
+const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function pwKey() {
+  const raw = Deno.env.get("PW_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bps-pw:" + raw));
+  return crypto.subtle.importKey("raw", h, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+async function encPw(p: string) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pwKey(), new TextEncoder().encode(p)));
+  return b64(iv) + "." + b64(ct);
+}
+async function decPw(s: string) {
+  const [i, c] = s.split(".");
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(i) }, await pwKey(), unb64(c));
+  return new TextDecoder().decode(pt);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -37,6 +57,7 @@ Deno.serve(async (req) => {
         user_id: cu.user.id, email, name: b.name || "", post: b.post || "", access: b.access,
       });
       if (ie) { await admin.auth.admin.deleteUser(cu.user.id); return json({ error: ie.message }); }
+      try { await admin.from("staff_secrets").upsert({ user_id: cu.user.id, pw_enc: await encPw(pw), set_by: user.id, updated_at: new Date().toISOString() }); } catch (_) { /* table na ho to bhi staff ban jata hai */ }
       return json({ ok: true });
     }
 
@@ -51,6 +72,15 @@ Deno.serve(async (req) => {
       if (r1.error) return json({ error: r1.error.message });
       if (!isDev) await admin.from("staff").update({ access: "admin" }).eq("user_id", user.id);
       return json({ ok: true });
+    }
+
+    if (b.action === "reveal") {
+      if (!isDev) return json({ error: "Sirf Developer password dekh sakta hai" });
+      if (t.user_id === user.id) return json({ ok: true, password: null });
+      const { data: sec } = await admin.from("staff_secrets").select("pw_enc,updated_at").eq("user_id", t.user_id).maybeSingle();
+      if (!sec) return json({ ok: true, password: null });
+      try { return json({ ok: true, password: await decPw(sec.pw_enc), updated_at: sec.updated_at }); }
+      catch (_) { return json({ ok: true, password: null }); }
     }
 
     if (t.user_id === user.id) return json({ error: "Khud ko nahi badal sakte" });
@@ -76,6 +106,7 @@ Deno.serve(async (req) => {
         if (String(b.password).length < 8) return json({ error: "Password 8+ akshar ka rakhein" });
         const r = await admin.auth.admin.updateUserById(t.user_id, { password: String(b.password) });
         if (r.error) return json({ error: r.error.message });
+        try { await admin.from("staff_secrets").upsert({ user_id: t.user_id, pw_enc: await encPw(String(b.password)), set_by: user.id, updated_at: new Date().toISOString() }); } catch (_) { /* ignore */ }
       }
       return json({ ok: true });
     }
