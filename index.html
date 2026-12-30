@@ -1517,6 +1517,27 @@ async function ntPreview(notes,o){
 }
 
 
+/* ---------- Study tracker: har subject ka alag tracker + note ---------- */
+function studySpark(v){
+ if(v.length<2)return '';
+ const w=120,h=30,xs=v.map((_,i)=>4+i*(w-8)/(v.length-1)),ys=v.map(y=>h-3-(Math.min(Math.max(y,0),100)/100)*(h-6));
+ return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${xs.map((x,i)=>x.toFixed(1)+','+ys[i].toFixed(1)).join(' ')}"/>${xs.map((x,i)=>`<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.5" fill="var(--accent)"/>`).join('')}</svg>`;
+}
+function studyTrackerHtml(p,trk,snotes,card){
+ const avgOf=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:null;
+ const sc=trk.filter(x=>x.score!=null).map(x=>+x.score),avg=avgOf(sc),lastL=(trk.find(x=>x.level)||{}).level;
+ const list=[...new Set([...subs(p.class),'General','Behaviour',...trk.map(x=>x.subject).filter(Boolean)])];
+ window.stOpen=window.stOpen||{};
+ const bar=a=>a!=null?`<div style="height:10px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:6px 0"><div style="width:${Math.min(a,100)}%;height:100%;background:var(--accent)"></div></div>`:'';
+ let html=`<div style="${card}"><b>📈 Study Tracker</b><div style="margin:8px 0">${lvBadge(lastL)} <span class="mut">${trk.length} entries${avg!=null?' · Average '+avg+'%':''}</span></div>${bar(avg)}<p class="mut" style="margin:6px 0 0"><small>Har subject ka alag tracker neeche hai. Subject par dabayein: marks, level, entry ka note aur subject ka khaas note.</small></p></div><div id="stbox">`;
+ html+=list.map((sj,i)=>{
+  const es=trk.filter(x=>x.subject===sj),ss=es.filter(x=>x.score!=null).map(x=>+x.score),sa=avgOf(ss),sl=(es.find(x=>x.level)||{}).level,nt=snotes[sj],open=!!window.stOpen[sj];
+  const series=es.filter(x=>x.score!=null).slice(0,10).reverse().map(x=>+x.score);
+  return `<div class="mks"><div class="mksh" data-a="stopen" data-i="${i}"><div><b>${esc(sj)}</b><small>${es.length} entries${sa!=null?' · Avg '+sa+'%':''}${nt&&nt.note?' · 📝 note':''}</small></div><span>${lvBadge(sl)} <i>${open?'▾':'▸'}</i></span></div><div class="mksb" ${open?'':'hidden'}>${bar(sa)}${series.length>1?`<div style="margin:6px 0">${studySpark(series)} <small class="mut">pichhle ${series.length} marks</small></div>`:''}<div class="mkpn"><b>📝 ${esc(sj)} ka note</b><textarea id="sn_${i}" rows="3" placeholder="Is subject mein bachhe ke baare mein khaas baatein (kamzori, khoobi, aage kya karna hai)">${esc(nt&&nt.note||'')}</textarea><button data-a="stnote" data-i="${i}">Note save karein</button> <small class="mut">${nt&&nt.updated_name?'Aakhri badlav: '+esc(nt.updated_name)+' · '+fmt(String(nt.updated_at).slice(0,10)):''}</small> <span id="snm_${i}" class="msg"></span></div><div class="f" style="margin-top:10px"><label>Marks % (optional)<input id="ss_${i}" type="number" min="0" max="100"></label><label>Kaisa padh raha hai<select id="sl_${i}"><option value="">—</option><option value="excellent">Excellent</option><option value="good">Good</option><option value="average">Average</option><option value="weak">Weak (extra dhyan chahiye)</option></select></label><label>Date<input id="sd_${i}" type="date" value="${today()}"></label></div><label>Entry ka note<textarea id="sx_${i}" rows="2" placeholder="Aaj ki padhai ke baare mein"></textarea></label><button data-a="stadd" data-i="${i}">Entry add karein</button> <span id="sem_${i}" class="msg"></span>${es.length?`<div class="wrap" style="margin-top:10px"><table><tr><th>Date</th><th>Marks</th><th>Level</th><th>Note</th><th></th></tr>${es.map(x=>`<tr><td>${fmt(x.on_date)}</td><td>${x.score!=null?x.score+'%':''}</td><td>${lvBadge(x.level)}</td><td>${esc(x.note)}</td><td><button class="r" data-td="${x.id}">Delete</button></td></tr>`).join('')}</table></div>`:'<p class="mut" style="margin-top:8px">Is subject ki abhi koi entry nahi.</p>'}</div></div>`;
+ }).join('')+'</div>';
+ return {html,subs:list};
+}
+
 function examHub(){
  const t=(k,ic,l)=>`<button data-hk="${k}"><span>${ic}</span>${l}</button>`;
  $('pmain').innerHTML=`<div class="shg" id="hub">${t('marks','📝','Marks entry')}${isAdm()&&canEd('exams')?t('setup','⚙️','Exam setup'):''}${canEd('exams')?t('maker','📝','Exam Maker'):''}${t('results','🏆','Results')}</div><p class="mut"><small>Exam setup: kitne exam honge aur har class ke subject aur marks. Marks entry: exam ke baad marks bharkar Submit karein, result ban jayega.</small></p>`;
@@ -2629,9 +2650,9 @@ async function profile(type,id){
   const [a,l]=await Promise.all([sb.from('accounts').select('*').eq('person_type',type).eq('person_id',id).maybeSingle(),sb.from('ledger').select('*').eq('person_type',type).eq('person_id',id).order('month',{ascending:true,nullsFirst:true}).order('created_at')]);
   acc=a.data;led=l.data||[];
  }
- let aad=null,trk=[];
+ let aad=null,trk=[];const snotes={};
  if(stu&&isAdm()){const {data:pv}=await sb.from('student_private').select('aadhaar').eq('student_id',id).maybeSingle();aad=pv?pv.aadhaar:null}
- if(stu&&isTeach()){const {data:tk}=await sb.from('study_tracker').select('*').eq('student_id',id).order('on_date',{ascending:false}).order('created_at',{ascending:false}).limit(200);trk=tk||[]}
+ if(stu&&isTeach()){const {data:tk}=await sb.from('study_tracker').select('*').eq('student_id',id).order('on_date',{ascending:false}).order('created_at',{ascending:false}).limit(600);trk=tk||[];const {data:sn}=await sb.from('study_notes').select('*').eq('student_id',id);(sn||[]).forEach(r=>{snotes[r.subject]=r})}
  let rsl=[],exm2={};
  if(stu&&isTeach()){const [rr,ee]=await Promise.all([sb.from('results').select('*').eq('student_id',id),loadExams()]);rsl=rr.data||[];exm2=Object.fromEntries(ee.map(e=>[e.id,e]))}
  let votes=[],hist=[];
@@ -2666,10 +2687,8 @@ async function profile(type,id){
  h+=`<div style="${card}">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="" style="height:90px;border-radius:8px;margin-bottom:8px"><br>`:''}<table>${details}</table>${EDS?`<p><button class="g" id="ped">Edit details</button></p><div id="pedit" hidden>${FL.map(f=>inp(f,'p_')).join('')}<button id="psv">Save details</button> <span id="pem" class="msg"></span></div>`:''}</div>`;
  if(stu&&isAdm()&&EDS)h+=`<div style="${card}"><b>🪪 Aadhaar number</b> <small class="mut">(sirf Admin ko dikhta hai)</small><p id="aadtxt" style="font:700 20px var(--f);letter-spacing:.08em;margin:8px 0">${aad?maskA(aad):'— abhi daala nahi —'}</p>${aad?'<p><button id="aadshow">👁 Dikhayein</button></p>':''}<label>${aad?'Naya number (badalne ke liye)':'Aadhaar number (12 ank)'}<input id="aadin" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012"></label><button id="aadsave">Save Aadhaar</button> <span id="aadm" class="msg"></span></div>`;
  h+='\u0001study\u0001';
- if(stu&&isTeach()){
-  const sc=trk.filter(x=>x.score!=null).map(x=>+x.score),avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:null,lastL=(trk.find(x=>x.level)||{}).level;
-  h+=`<div style="${card}"><b>📈 Study Tracker</b><div style="margin:8px 0">${lvBadge(lastL)} <span class="mut">${trk.length} entries${avg!=null?' · Average '+avg+'%':''}</span></div>${avg!=null?`<div style="height:10px;background:var(--surface2);border-radius:6px;overflow:hidden"><div style="width:${Math.min(avg,100)}%;height:100%;background:var(--accent)"></div></div>`:''}<div class="f" style="margin-top:12px"><label>Subject<select id="tsub">${[...new Set(['General',...subs(p.class),'Behaviour'])].map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label><label>Marks % (optional)<input id="tsc" type="number" min="0" max="100"></label><label>Kaisa padh raha hai<select id="tlv"><option value="">—</option><option value="excellent">Excellent</option><option value="good">Good</option><option value="average">Average</option><option value="weak">Weak (extra dhyan chahiye)</option></select></label><label>Date<input id="tdt" type="date" value="${today()}"></label></div><label>Note (kya achha hai, kya kami hai, aage kya karna hai)<textarea id="tnt" rows="3"></textarea></label><button id="tadd">Add to tracker</button> <span id="tem" class="msg"></span><div class="wrap" id="tlist" style="margin-top:12px">${trk.length?`<table><tr><th>Date</th><th>Subject</th><th>Marks</th><th>Level</th><th>Note</th><th></th></tr>${trk.map(x=>`<tr><td>${fmt(x.on_date)}</td><td>${esc(x.subject)}</td><td>${x.score!=null?x.score+'%':''}</td><td>${lvBadge(x.level)}</td><td>${esc(x.note)}</td><td><button class="r" data-td="${x.id}">Delete</button></td></tr>`).join('')}</table>`:'<p class="mut">Abhi koi entry nahi.</p>'}</div></div>`;
- }
+ let stSubs=[];
+ if(stu&&isTeach()){const r=studyTrackerHtml(p,trk,snotes,card);h+=r.html;stSubs=r.subs}
  h+='\u0001promo\u0001';
  if(stu&&isTeach()){
   const sl=subs(p.class),vm=Object.fromEntries(votes.map(x=>[x.subject,x]));
@@ -2758,13 +2777,28 @@ async function profile(type,id){
  $('ptabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;window.pTab=b.dataset.t;$('pmain').querySelectorAll('.ptab').forEach(d=>d.hidden=d.dataset.t!==b.dataset.t);$('ptabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
  if($('rqs'))$('rqs').onclick=async()=>{const n=parseInt($('rq').value,10);if(!(n>0)){$('rqm').textContent='Sahi roll no daalein';return}const cn=await rollClash(p.class,n,id);if(cn){$('rqm').textContent=`Roll no ${n} is class mein ${cn} ka hai.`;return}const {error}=await sb.from('students').update({roll:n}).eq('id',id);if(error)$('rqm').textContent=friendlyErr(error);else profile(type,id)};
  if(stu&&isTeach()){
-  $('tadd').onclick=async()=>{
-   const lvv=$('tlv').value,scv=$('tsc').value,nt=$('tnt').value.trim();
-   if(!lvv&&scv===''&&!nt){$('tem').textContent='Level, marks ya note mein se kuch bharein';return}
-   const {error}=await sb.from('study_tracker').insert({student_id:id,on_date:$('tdt').value||today(),subject:$('tsub').value,score:scv===''?null:+scv,level:lvv||null,note:nt||null});
-   if(error)$('tem').textContent=error.message;else profile(type,id);
+ }
+ if(stu&&isTeach()&&$('stbox')){
+  $('stbox').onclick=async e=>{
+   const b=e.target.closest('[data-a],[data-td]');if(!b)return;
+   if(b.dataset.td){if(confirm('Ye entry hata dein?')){const {error}=await sb.from('study_tracker').delete().eq('id',b.dataset.td);if(error)alert(error.message);else{window.pTab='study';profile(type,id)}}return}
+   const i=+b.dataset.i,sj=stSubs[i],a=b.dataset.a;
+   if(a==='stopen'){const body=b.nextElementSibling;body.hidden=!body.hidden;window.stOpen[sj]=!body.hidden;b.querySelector('i').textContent=body.hidden?'▸':'▾'}
+   else if(a==='stnote'){
+    const m=$('snm_'+i);m.className='msg';m.textContent='';
+    const t=$('sn_'+i).value.trim();
+    const {error}=await sb.from('study_notes').upsert({student_id:id,subject:sj,note:t||null,updated_name:ME.name||ME.email,updated_at:new Date().toISOString()},{onConflict:'student_id,subject'});
+    if(error){m.textContent=/study_notes/.test(error.message)?'Pehle v21.sql Run karein (Supabase > SQL Editor).':error.message;return}
+    m.className='ok';m.textContent='Note save ho gaya ✓';
+   }
+   else if(a==='stadd'){
+    const m=$('sem_'+i),lvv=$('sl_'+i).value,scv=$('ss_'+i).value,nt=$('sx_'+i).value.trim();m.className='msg';
+    if(!lvv&&scv===''&&!nt){m.textContent='Level, marks ya note mein se kuch bharein';return}
+    const {error}=await sb.from('study_tracker').insert({student_id:id,on_date:$('sd_'+i).value||today(),subject:sj,score:scv===''?null:+scv,level:lvv||null,note:nt||null});
+    if(error){m.textContent=error.message;return}
+    window.stOpen[sj]=true;window.pTab='study';profile(type,id);
+   }
   };
-  $('tlist').onclick=async e=>{const d=e.target.dataset.td;if(d&&confirm('Ye entry hata dein?')){const {error}=await sb.from('study_tracker').delete().eq('id',d);if(error)alert(error.message);else profile(type,id)}};
  }
  if(stu&&isTeach()){
   document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=async()=>{

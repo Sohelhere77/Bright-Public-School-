@@ -493,11 +493,19 @@ window.I18N={
 "Subject Notes PDF":["विषय नोट्स PDF","Subject Notes PDF"],"Note PDF":["नोट PDF","Note PDF"],"Pages ban rahe hain...":["पेज बन रहे हैं...","Building pages..."],"Cover page":["कवर पेज","Cover page"],"Akshar ka size":["अक्षर का आकार","Text size"],
 "Table":["टेबल","Table"],"Dhundhein / Badlein":["ढूँढें / बदलें","Find / Replace"],"Dhundhein":["ढूँढें","Find"],"Isse badlein":["इससे बदलें","Replace with"],"Agla dhundhein":["अगला ढूँढें","Find next"],"Sab badlein":["सब बदलें","Replace all"],
 "Table daalein":["टेबल डालें","Insert table"],"Table hatayein":["टेबल हटाएँ","Delete table"],"Boxes":["बॉक्स","Boxes"],"Symbols":["चिह्न","Symbols"],"Text ka rang":["टेक्स्ट का रंग","Text colour"],"Highlight":["हाइलाइट","Highlight"],
+/* v25: per-subject study tracker */
+"📈 Study Tracker":["📈 स्टडी ट्रैकर","📈 Study Tracker"],
+"Har subject ka alag tracker neeche hai. Subject par dabayein: marks, level, entry ka note aur subject ka khaas note.":["हर विषय का अलग ट्रैकर नीचे है। विषय पर दबाएँ: अंक, स्तर, एंट्री का नोट और विषय का ख़ास नोट।","Each subject has its own tracker below. Tap a subject: marks, level, entry note and the subject note."],
+"Is subject mein bachhe ke baare mein khaas baatein (kamzori, khoobi, aage kya karna hai)":["इस विषय में बच्चे के बारे में ख़ास बातें (कमज़ोरी, ख़ूबी, आगे क्या करना है)","Key points about the child in this subject (weak areas, strengths, next steps)"],
+"Note save karein":["नोट सेव करें","Save note"],"Note save ho gaya ✓":["नोट सेव हो गया ✓","Note saved ✓"],"Entry ka note":["एंट्री का नोट","Entry note"],"Aaj ki padhai ke baare mein":["आज की पढ़ाई के बारे में","About today's study"],
+"Entry add karein":["एंट्री जोड़ें","Add entry"],"Is subject ki abhi koi entry nahi.":["इस विषय की अभी कोई एंट्री नहीं।","No entries for this subject yet."],"Pehle v21.sql Run karein (Supabase > SQL Editor).":["पहले v21.sql Run करें (Supabase > SQL Editor)।","Run v21.sql first (Supabase > SQL Editor)."],
 /* misc */
 "Subjects":["विषय","Subjects"],"Title":["शीर्षक","Title"],
 "Hisaab":["हिसाब","Ledger"]
 };
 window.I18N_RX=[
+ [/^pichhle (\d+) marks$/,m=>`पिछले ${m[1]} अंक`,m=>`last ${m[1]} marks`],
+ [/^Aakhri badlav: (.*) · (.*)$/,m=>`आख़िरी बदलाव: ${m[1]} · ${m[2]}`,m=>`Last changed: ${m[1]} · ${m[2]}`],
  [/^(.*) - school mein manaya jayega$/,m=>`${m[1]} - स्कूल में मनाया जाएगा`,m=>`${m[1]} - celebrated in school`],
  [/^(\d+) ki attendance nahi bhari gayi$/,m=>`${m[1]} की उपस्थिति नहीं भरी गई`,m=>`${m[1]} not marked`],
  [/^Left \/ Passed out ka total baki: (.*)$/,m=>`छोड़ा / पास आउट का कुल बकाया: ${m[1]}`,m=>`Left / Passed out total pending: ${m[1]}`],
